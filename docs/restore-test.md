@@ -5,6 +5,7 @@
 | 日期 | 备份对象路径 | 目标环境 | 结果 | 校验摘要 | 责任人 |
 |---|---|---|---|---|---|
 | 2026-12-11 | `backups/db/2026/2026-12-11T11-27-59-599Z.sql.gz.gpg` | 本机独立 PostgreSQL 17.12 临时实例（127.0.0.1:55432） | 成功 | 4 profiles / 16 RLS 表 / 58 策略 / 0 孤儿 profile；行数与源库一致 | 站长 |
+| 2026-12-11 | 同上 | 同一 Supabase 实例的独立数据库 `restore_full` | 成功（平台 `vault.secrets` 数据跳过） | public / auth / storage 全量一致：4 profiles、4 auth.users、2 桶、1 对象、16 RLS 表、58 策略、4 存储策略、0 孤儿 | 站长 |
 
 ## 2026-12-11
 
@@ -34,3 +35,13 @@
 - 耗时：__ 分钟
 - 遗留问题：__
 ```
+
+## 2026-12-11 整库恢复（同一实例独立数据库）
+
+- 在同一 Supabase 实例执行 `CREATE DATABASE restore_full`（postgres 角色具备 CREATEDB），恢复完整 dump（316,567 bytes）。
+- 恢复过程：
+  - 移除 `realtime.list_changes_sync` 的 `SET log_min_messages TO 'fatal'` 属性（postgres 非超级用户，无法设置该参数）。
+  - `vault.secrets` 数据 COPY 报 `permission denied for table secrets`（1 条错误），平台内部数据未恢复；其余对象与数据全部成功。
+- 校验：public profiles 4 / articles 0 / media 0 / site_settings 1 / article_categories 5 / backup_runs 2 / admin_audit_logs 4；auth.users 4 / auth.identities 4；storage.buckets 2 / storage.objects 1；RLS 16 表 / 58 策略 / 4 存储策略；孤儿 profile 0；OWNER 与测试账户角色状态一致；邮箱已验证标记一致。
+- 结论：应用数据（public + auth + storage）可完整恢复；Supabase 平台内部 schema（realtime / vault 等）无法用 postgres 角色完整恢复。真正的平台级整库恢复仍需第二个 Supabase 项目或 Supabase 官方恢复能力。
+- 清理：`DROP DATABASE restore_full WITH (FORCE)`。

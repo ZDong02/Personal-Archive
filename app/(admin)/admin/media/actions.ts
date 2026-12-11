@@ -122,9 +122,11 @@ export async function uploadMediaAction(formData: FormData): Promise<void> {
     });
 
     revalidatePath("/admin/media");
-    redirect("/admin/media?saved=1");
   } catch (error) {
     const message = error instanceof Error ? error.message : "上传失败";
     redirect(`/admin/media?error=${encodeURIComponent(message)}`);
   }
+
+  // redirect() 会抛出 NEXT_REDIRECT；必须放在 try/catch 之外，否则成功路径会被误报为错误。
+  redirect("/admin/media?saved=1");
 }

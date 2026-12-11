@@ -21,7 +21,7 @@
 
 ## 2. 每日数据库备份
 
-- 频率：每日 UTC 18:00（北京时间 02:00），由 Vercel Cron 或外部调度器调用。
+- 频率：每日 UTC 18:00（北京时间 02:00），由外部调度器（本地或 CI）调用。Vercel 运行时不含 `pg_dump` / `gpg`，不能用 Vercel Cron 直接执行本脚本。
 - 流程：`pg_dump` 逻辑备份 → `gzip` 压缩 → `gpg --encrypt --recipient` 加密 → 写入独立私有桶 `backups/db/YYYY/...sql.gz.gpg` → 更新 `backup_runs`（started/finished/status/bytes/object_path/error）。
 - 失败：写 `backup_runs.error`；若配置 `ALERT_WEBHOOK_URL`，发送一条告警。后台 `/admin/security` 顶部显示失败提示。
 - 保留：日备 14 份、周备 8 份、月备 12 份。清理策略由备份桶生命周期规则或外部脚本执行；本项目不在应用服务器长期保存明文备份。

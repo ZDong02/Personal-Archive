@@ -49,6 +49,34 @@ suite("RLS（12.5）", () => {
     anon = createClient(url!, anonKey!, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+
+    // 测试账户可能被人工在后台修改（例如批准 PENDING），每次运行前用服务角色重置，
+    // 保证用例不依赖上一次运行或人工操作留下的状态。
+    const service = createClient(url!, serviceKey!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const resetProfile = async (username: string, role: string, status: string) => {
+      const { error } = await service
+        .from("profiles")
+        .update({
+          role,
+          status,
+          approved_at: status === "ACTIVE" ? new Date().toISOString() : null,
+        })
+        .eq("username", username);
+      if (error) throw error;
+    };
+    await resetProfile("rls_pending", "MEMBER", "PENDING");
+    await resetProfile("rls_active", "MEMBER", "ACTIVE");
+    await resetProfile("rls_suspended", "MEMBER", "SUSPENDED");
+    await resetProfile("owner", "OWNER", "ACTIVE");
+    // 只清理本测试套件创建的 slug；保留站长在后台创建的文章。
+    const { error: cleanupError } = await service
+      .from("articles")
+      .delete()
+      .like("slug", "rls-%");
+    if (cleanupError) throw cleanupError;
+
     const [pendingCreds, activeCreds, ownerCreds, suspendedCreds] = [
       credentials("PENDING"),
       credentials("ACTIVE"),
@@ -172,7 +200,7 @@ suite("RLS（12.5）", () => {
     });
     const { data, error } = await admin.auth.admin.createUser({
       email,
-      password: "rls-signup-password-2026",
+      password: "rls-signup-test-password",
       email_confirm: true,
       user_metadata: { role: "OWNER", username: `signup${Date.now()}` },
     });

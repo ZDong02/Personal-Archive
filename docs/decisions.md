@@ -84,3 +84,10 @@ D-004 记录的 6 文件冲突已解决，16.1 的两条硬约束现在同时满
 - 前台页头对已登录用户仍显示 SIGN IN，MEMBER 无退出入口。页头改为浏览器端读取 claims：已登录显示 SIGN OUT（OWNER 另有 ADMIN），移动菜单同步；未配置 Supabase 时保持 SIGN IN，不改变现有静态渲染。
 - `/media/[id]` 从 proxy matcher 排除：该路由自行校验会话、claims 与参数顺序，匿名由路由返回 302，非法 variant 返回 400；避免 proxy 抢先重定向导致测试与 API 语义不一致。
 - `visual-check` 在存在 OWNER 凭据时先登录并复用 storageState，确保接入 Supabase 后仍检查真实首页；`npm run test:rls` 运行器与用例 `afterAll` 负责真实环境验证及数据清理。
+
+## D-016 单项目实例内的整库恢复边界（2026-12-11）
+
+- 同一 Supabase 实例允许 `CREATE DATABASE`；完整 dump 已恢复到独立数据库 `restore_full`。
+- 直接恢复在 `realtime.list_changes_sync` 的 `SET log_min_messages TO 'fatal'` 处失败（postgres 非超级用户）；移除该平台属性后继续。
+- `vault.secrets` 数据 COPY 报 `permission denied`；平台内部 schema 无法以 postgres 身份完整恢复。public / auth / storage 的应用数据恢复并校验一致。
+- 发布前仍需第二个 Supabase 项目做平台级整库恢复；单实例独立库只作为应用数据恢复演练。
