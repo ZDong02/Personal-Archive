@@ -192,8 +192,8 @@ suite("RLS（12.5）", () => {
   });
 
   it("9. 创建用户时传 role=OWNER 仍落库为 MEMBER", async () => {
-    // 公共 signUp 会触发确认邮件并受 Supabase 邮件限流影响；
-    // 这里用 Admin API 创建（email_confirm: true），同样经过 handle_new_user 触发器。
+    // 注册 action 使用 Admin API 创建已确认用户（已取消邮箱验证）；
+    // 该路径同样经过 handle_new_user 触发器，用于验证 role=OWNER 注入被忽略。
     const email = `rls-signup-${Date.now()}@example.com`;
     const admin = createClient(url!, serviceKey!, {
       auth: { autoRefreshToken: false, persistSession: false },

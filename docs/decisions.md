@@ -91,3 +91,13 @@ D-004 记录的 6 文件冲突已解决，16.1 的两条硬约束现在同时满
 - 直接恢复在 `realtime.list_changes_sync` 的 `SET log_min_messages TO 'fatal'` 处失败（postgres 非超级用户）；移除该平台属性后继续。
 - `vault.secrets` 数据 COPY 报 `permission denied`；平台内部 schema 无法以 postgres 身份完整恢复。public / auth / storage 的应用数据恢复并校验一致。
 - 发布前仍需第二个 Supabase 项目做平台级整库恢复；单实例独立库只作为应用数据恢复演练。
+
+## D-017 注册取消邮箱验证，改为服务端创建已确认账户（2026-12-11）
+
+项目要求「取消邮箱登录，使用账号密码登录」。Supabase 公共 signUp 在开启邮箱确认时会发送确认邮件并受内置邮件限流；测试项目中 Dashboard 开关未生效（`/auth/v1/settings` 仍返回 `mailer_autoconfirm: false`）。因此：
+
+- `signUpAction` 改用 Service Role 的 `auth.admin.createUser({ email, password, email_confirm: true })`，创建即确认，不发送任何邮件；随后自动登录并进入 `/pending`。
+- 站长审核仍是访问内容的唯一门槛；应用的公共注册接口不再使用 Supabase signUp。安全代价：绕过 Supabase 的邮箱验证与内置注册限流，必须保留人工审核。
+- 找回密码 / 邮箱变更仍依赖 Supabase Auth 邮件；未配置 SMTP 时自助重置不可用。
+- RLS 测试第 9 条与注册 action 使用同一 Admin API 路径，验证 `handle_new_user` 忽略 `role=OWNER`。
+- `supabase/config.jsonc` 仍保留 `enable_confirmations: false`，作为未来使用公共 signUp 时的配置；当前应用不依赖它。

@@ -54,7 +54,7 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 
 ## 当前状态
 
-六个阶段的代码已建立，构建与静态检查通过。真实 Supabase 项目已接入并完成核心验证：6 个迁移、OWNER 与测试账户、RLS 12/12、登录/审核/退出、私有媒体、后台设置/内容/媒体写操作、加密备份，以及 `public` schema 与同实例整库恢复均通过。仍需完成：真实邮件发送/验证（自定义 SMTP）、第二个 Supabase 项目的平台级整库恢复、Vercel 部署与生产环境变量、站长照片替换。不得把测试项目的验证直接视为生产安全验收。
+六个阶段的代码已建立，构建与静态检查通过。真实 Supabase 项目已接入并完成核心验证：6 个迁移、OWNER 与测试账户、RLS 12/12、账号密码注册（不发送验证邮件）、登录/审核/退出、私有媒体、后台设置/内容/媒体写操作、加密备份，以及 `public` schema 与同实例整库恢复均通过。仍需完成：找回密码邮件的 SMTP 配置（仅自助重置需要）、第二个 Supabase 项目的平台级整库恢复、Vercel 部署与生产环境变量、站长照片替换。不得把测试项目的验证直接视为生产安全验收。
 
 ### 已完成并可本地验证
 
@@ -63,7 +63,8 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 - 认证页与 `proxy.ts` 门禁；未配置 Supabase 时表单显示明确配置错误，不伪造登录。
 - 后台框架与八个模块；未配置 Supabase 时以空态呈现，写操作服务端校验 OWNER。
 - 真实 Supabase 接入（ap-northeast-2，Session Pooler）：6 个迁移、OWNER、PENDING / ACTIVE / SUSPENDED 测试账户、私有桶策略；`npm run test:rls` 12/12。
-- 登录 → 待审核拦截 → OWNER 批准 → 重登 → 浏览 → 灯箱 → 退出全流程已验证（邮件投递待自定义 SMTP）。
+- 注册改为账号密码直接创建：服务端 Admin API 创建已确认账户并自动登录到 `/pending`，不发送验证邮件；OWNER 审核仍是门槛。
+- 登录 → 待审核拦截 → OWNER 批准 → 重登 → 浏览 → 灯箱 → 退出全流程已验证。
 - `/media/[id]`：ACTIVE 200（AVIF + ETag/304）、匿名 302、PENDING 404；会话/claims、variant/format 白名单、私有桶流转发均验证。
 - 备份脚本已验证（加密上传 + sha256）；`public` schema 恢复演练见 `docs/restore-test.md`。
 - Lighthouse：desktop 100/100；mobile Performance 93、Accessibility 100（字体分片改造前测值；D-013 后首屏字体文件 6 → 3）。
@@ -74,7 +75,7 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 1. 配置 Vercel 环境变量（见 `.env.example`）；本地 `.env.local` 与 Supabase 迁移已完成。
 2. Custom Access Token Hook 已在测试项目启用指向 `public.custom_access_token_hook`；生产项目部署时需再次配置。
 3. OWNER 已创建；确认部署环境不保留 `INIT_OWNER_*`。
-4. 已用真实测试账户跑通 12 条 RLS 与「审核 → 登录 → 浏览 → 灯箱 → 退出」；注册邮件的真实投递仍需自定义 SMTP 后验证。
+4. 已用真实测试账户跑通 12 条 RLS 与「注册 → 审核 → 登录 → 浏览 → 灯箱 → 退出」。注册不发送邮件；找回密码仍依赖 SMTP，未配置时不可用。
 5. 替换演示照片为站长本人素材，登记 `docs/assets-license.md`。
 6. 备份、`public` schema 恢复与同实例整库恢复已完成；发布前用第二个 Supabase 项目做一次平台级整库恢复。
 

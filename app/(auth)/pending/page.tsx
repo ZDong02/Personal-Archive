@@ -10,7 +10,7 @@ export default function PendingPage() {
     <StatusShell
       label="PENDING"
       title="申请已提交"
-      description="邮箱已验证，等待站长审核；结果会发送到注册邮箱。"
+      description="账户已创建，等待站长审核；审核通过后可使用邮箱和密码登录。"
     />
   );
 }

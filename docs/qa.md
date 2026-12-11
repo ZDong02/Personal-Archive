@@ -26,12 +26,12 @@
 - `npm run backup:media` 用临时对象验证：首次复制 1、二次复制 0、备份内容一致，随后清理；私有桶公开 URL 返回 400。
 - 恢复演练：将备份中的 `public` schema 恢复到本机独立 PostgreSQL 17.12，行数、RLS 与策略数量与源库一致；详见 `docs/restore-test.md`。
 - Custom Access Token Hook 已启用；四个测试账户的 JWT claims 正确（OWNER/ACTIVE/PENDING/SUSPENDED）。
-- `npm run test:rls`：12/12 通过。第 7/8 条按「服务角色读取落库结果」验证提权未生效；第 9 条改用 Admin API 创建用户（公共 signUp 受 Supabase 内置邮件限流影响）；`beforeAll` 用服务角色重置四个测试账户并只清理 `rls-%` slug 的文章（不触碰站长内容），`afterAll` 自动清理测试文章与账户。
-- 人工流程已验证：新用户登录直达 `/pending` → OWNER 在 `/admin/users` 批准 → 重新登录进入首页 → GALLERY 灯箱打开/关闭 → 页头 `SIGN OUT` 退出。期间修复了 Server Action 首次跳转不经 proxy 导致 PENDING 用户短暂看到首页的问题（D-015）。
+- `npm run test:rls`：12/12 通过。第 7/8 条按「服务角色读取落库结果」验证提权未生效；第 9 条使用 Admin API 创建用户（与注册 action 同一路径）验证 `handle_new_user` 忽略 `role=OWNER`；`beforeAll` 用服务角色重置四个测试账户并只清理 `rls-%` slug 的文章（不触碰站长内容），`afterAll` 自动清理测试文章与账户。
+- 注册与人工流程已验证：注册 action 改用 Admin API 创建已确认账户并自动登录到 `/pending`（不发送邮件）→ OWNER 在 `/admin/users` 批准 → 重新登录进入首页 → GALLERY 灯箱打开/关闭 → 页头 `SIGN OUT` 退出；重复注册提示「该邮箱已注册」。期间修复了 Server Action 首次跳转不经 proxy 导致 PENDING 用户短暂看到首页的问题（D-015）。
 - 私有媒体：ACTIVE 请求 `/media/<id>?variant=480&format=avif` 返回 200 `image/avif`（23,688 bytes）且 ETag/304 生效；匿名返回 302 到 `/login`；PENDING 返回 404；测试对象已清理。
 - 后台：OWNER 访问 `/admin` 返回 200；用户批准、设置保存、文章创建/编辑/删除、媒体上传全部验证，审计日志均落库。媒体上传生成 480/960/1440 变体（7 个对象），`/media` 返回 200；期间修复了上传成功 `redirect()` 被 catch 误报为 `NEXT_REDIRECT` 的 bug。
 - 整库恢复：完整 dump 恢复到同一 Supabase 实例的独立数据库 `restore_full`；public/auth/storage 数据全部一致（含 4 auth.users、2 桶、1 对象）。平台内部 `vault.secrets` 因权限跳过，`realtime` 函数属性做了移除；详见 `docs/restore-test.md` 与 D-016。
-- **未完成**：Supabase 内置邮件的真实发送/验证（`over_email_send_rate_limit`，需自定义 SMTP 或调高限流）；第二个 Supabase 项目的平台级整库恢复；Vercel 部署与生产环境变量。
+- **未完成**：找回密码邮件的真实投递（需自定义 SMTP；注册不再依赖邮件）；第二个 Supabase 项目的平台级整库恢复；Vercel 部署与生产环境变量。
 
 ## Phase 1 — 工程基线与设计系统
 
@@ -48,7 +48,7 @@
 
 交付：`app/(auth)/**` 七页、`lib/supabase/{client,server,admin}.ts`、`lib/auth/{session,actions}.ts`、`proxy.ts`、`app/auth/callback/route.ts`。
 实现：邮箱+≥12位密码；注册写入 MEMBER/PENDING；邮箱验证由 `auth.users.email_confirmed_at` 判定；登录/注册/找回/重置表单含字段级错误、8 秒慢网络提示、无 spinner；状态页三页不显示导航与内容预览。
-已验证：会话刷新与状态重定向（登录 action 按 claims 直达状态页）；未验证：真实邮件发送与回调跳转（需自定义 SMTP）。
+已验证：会话刷新与状态重定向（登录 action 按 claims 直达状态页）；注册已改为 Admin API 创建已确认账户，不发送邮件；未验证：找回密码邮件与回调（需自定义 SMTP）。
 
 ## Phase 4 — 数据库与安全
 

@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -95,22 +96,34 @@ export async function signUpAction(_prev: AuthState, formData: FormData): Promis
   });
   if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error) };
 
-  const supabase = await createServerSupabase();
-  const origin = await siteOrigin();
-  const { data, error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: {
-      emailRedirectTo: `${origin}/auth/callback?next=/pending`,
-    },
-  });
-
-  if (error) {
+  // 按需求取消邮箱验证：用 Admin API 创建已确认账户，不再发送确认邮件。
+  // 站长审核仍是访问内容的唯一门槛；创建成功后自动登录并进入 /pending。
+  let admin;
+  try {
+    admin = createAdminSupabase();
+  } catch {
     return { error: "注册暂时无法完成，请稍后再试。" };
   }
-  if (data.session) redirect("/pending");
 
-  return { success: "验证邮件已发送。请查收邮箱并完成验证，之后等待站长审核。" };
+  const { error: createError } = await admin.auth.admin.createUser({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    email_confirm: true,
+  });
+  if (createError) {
+    const message = /already|registered|exists/i.test(createError.message)
+      ? "该邮箱已注册，请直接登录。"
+      : "注册暂时无法完成，请稍后再试。";
+    return { error: message };
+  }
+
+  const supabase = await createServerSupabase();
+  const { error: signInError } = await supabase.auth.signInWithPassword(parsed.data);
+  if (signInError) {
+    return { success: "账户已创建，请使用邮箱和密码登录。" };
+  }
+
+  redirect("/pending");
 }
 
 export async function forgotPasswordAction(

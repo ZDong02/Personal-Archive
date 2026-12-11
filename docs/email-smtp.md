@@ -1,24 +1,22 @@
 # 邮件发送与 SMTP
 
-> 状态：注册确认与密码重置的邮件**真实投递尚未验证**。测试中 Supabase 内置邮件服务返回
-> `429 over_email_send_rate_limit`；生产前必须配置自定义 SMTP（或调高限流后仅用于测试）。
+> 状态：注册已取消邮箱验证（D-017），**注册不发送任何邮件**；SMTP 仅用于找回密码与邮箱变更。
+> 当前未配置 SMTP，自助找回密码不可用。
 
-## 为什么必须配置 SMTP
+## 当前策略
 
-- Supabase 内置邮件服务有严格的小时限流，测试项目已触发 `over_email_send_rate_limit`。
-- 内置服务不适合生产：投递信誉、退信处理、模板与域名校验都受限。
-- 注册验证、找回密码、邮箱变更都依赖 Auth 邮件。
+- **注册**：服务端调用 Admin API `createUser({ email_confirm: true })`，创建即确认，随后自动登录到 `/pending`。
+- **审核**：OWNER 在 `/admin/users` 批准后才可阅读内容；人工审核是唯一门槛。
+- **找回密码 / 邮箱变更**：仍使用 Supabase Auth 邮件。未配置 SMTP 时该功能不可用。
+- 如果不需要自助找回密码，可以不配置 SMTP；站长可在 Supabase Dashboard → Authentication → Users
+  中手动处理账户，或后续增加后台重置密码功能。
 
-## 配置步骤（Dashboard）
+## 配置 SMTP（仅密码重置需要）
 
 1. 打开 Supabase Dashboard → **Authentication** → **Emails** → **SMTP Settings**。
-2. 启用 Custom SMTP，填写：
-   - Host / Port（465 或 587）
-   - Username / Password
-   - Sender email / Sender name
-3. 保存后使用 Dashboard 的 **Send test email**（若可用）验证。
-4. 如仍使用内置服务测试，可在 **Authentication → Rate Limits** 调高每小时邮件数；生产不建议。
-5. 在 **Authentication → URL Configuration** 配置 Site URL 与 Redirect URLs（见 `docs/deploy-vercel.md`）。
+2. 启用 Custom SMTP，填写 Host / Port（465 或 587）、Username / Password、Sender email / Sender name。
+3. 保存后用 **Send test email**（若可用）验证。
+4. 在 **Authentication → URL Configuration** 确认 Site URL 与 Redirect URLs（见 `docs/deploy-vercel.md`）。
 
 ## 常见服务商参数
 
@@ -28,17 +26,16 @@
 | SendGrid | `smtp.sendgrid.net` | 465/587 | `apikey` | API Key | 已验证发件人 |
 | Gmail | `smtp.gmail.com` | 465 | Gmail 地址 | 应用专用密码 | 同一地址 |
 
-SMTP 密码只放在 Supabase Dashboard（或 Management API 的受控配置中），不要写入仓库或 `.env.local` 以外的位置。
+SMTP 密码只放在 Supabase Dashboard（或 Management API 的受控配置中），不要写入仓库。
 
 ## 验证清单
 
-1. 用临时邮箱在 `/register` 注册，确认收到验证邮件。
-2. 点击邮件链接，确认落到 `/pending`，且 `auth.users.email_confirmed_at` 已写入。
-3. 用 `/forgot-password` 请求重置邮件，点击链接落到 `/reset-password` 并成功改密。
-4. 验证后删除测试账户与临时邮箱。
+1. **注册**：`/register` 提交后直接进入 `/pending`，`auth.users.email_confirmed_at` 已写入，收件箱无验证邮件。
+2. **找回密码**（需 SMTP）：`/forgot-password` 收到重置邮件 → 点击链接落到 `/reset-password` → 成功改密。
+3. 验证后删除测试账户与临时邮箱。
 
 ## 与 RLS 测试的关系
 
-`tests/rls.spec.ts` 第 9 条为避免触发邮件限流，改用 Admin API 创建已确认用户；它验证的是
-`handle_new_user` 触发器不会接受注册时传入的 `role=OWNER`。公共 `signUp` 接口的邮件投递需在上述
-SMTP 配置完成后单独验证。
+`tests/rls.spec.ts` 第 9 条使用 Admin API 创建已确认用户，与注册 action 走同一路径；它验证
+`handle_new_user` 触发器不会接受注册时传入的 `role=OWNER`。注册流程本身已在真实环境验证：
+注册 → `/pending` → 批准 → 重登 → 首页。

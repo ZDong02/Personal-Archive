@@ -57,7 +57,7 @@ CLI 部署同样需要先在 Dashboard/CLI 中设置环境变量。
 3. `/admin` 200；`/admin/users`、`/admin/content`、`/admin/media`、`/admin/settings` 可读。
 4. `/media/<id>?variant=480&format=avif` 对 ACTIVE 用户 200，匿名 302。
 5. `robots.txt` 为 `Disallow: /`；页面响应头/metadata 为 noindex。
-6. `/register` 在 SMTP 配置完成后可真实收信（见 `docs/email-smtp.md`）。
+6. `/register` 不发送邮件，直接进入 `/pending`；找回密码需配置 SMTP（见 `docs/email-smtp.md`）。
 
 ## 6. 备份
 
