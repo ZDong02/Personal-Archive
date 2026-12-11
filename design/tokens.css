@@ -1,0 +1,133 @@
+/* design/tokens.css —— 唯一视觉真相源。任何值变更必须走文档 21 章流程。 */
+@import "tailwindcss";
+
+@theme {
+  /* 色彩（4.2，唯一合法色值） */
+  --color-paper: #f5f2ec;
+  --color-paper-alt: #eeeae2;
+  --color-ink: #242321;
+  --color-ink-muted: #6b665c;
+  --color-ink-subtle: #8c8375;
+  --color-rule: #ded9d0;
+  --color-rule-strong: #8c8375;
+  --color-accent: #a66f58;
+  --color-accent-text: #8f5c42;
+
+  /* 字体角色（4.3；实际家族在 app/globals.css 的 @theme inline 中拼接） */
+  --font-display: "Source Serif 4", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* 字号阶梯（4.4.3） */
+  --text-display-1: clamp(2.75rem, 6vw, 5.5rem);
+  --text-display-1--line-height: 1.02;
+  --text-display-1--letter-spacing: -0.02em;
+  --text-display-1--font-weight: 500;
+  --text-display-2: clamp(2.25rem, 4.5vw, 3.75rem);
+  --text-display-2--line-height: 1.08;
+  --text-display-2--letter-spacing: -0.015em;
+  --text-display-2--font-weight: 500;
+  --text-h1: clamp(1.875rem, 3vw, 2.75rem);
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.01em;
+  --text-h1--font-weight: 500;
+  --text-h2: clamp(1.5rem, 2.2vw, 2rem);
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: 0em;
+  --text-h2--font-weight: 500;
+  --text-h3: 1.3125rem;
+  --text-h3--line-height: 1.35;
+  --text-h3--font-weight: 500;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.85;
+  --text-body-lg--font-weight: 400;
+  --text-body: 1rem;
+  --text-body--line-height: 1.85;
+  --text-body--font-weight: 400;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.7;
+  --text-small--font-weight: 400;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.6;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 500;
+  --text-table-head: 0.6875rem;
+  --text-table-head--line-height: 1.6;
+  --text-table-head--letter-spacing: 0.08em;
+  --text-table-head--font-weight: 500;
+
+  /* 间距基准：1 单位 = 4px（4.4.1） */
+  --spacing: 4px;
+
+  /* 断点（14.1） */
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+  --breakpoint-2xl: 1920px;
+
+  /* 圆角与阴影（4.4.4） */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --shadow-lift: 0 1px 2px rgb(36 35 33 / 0.06), 0 12px 40px rgb(36 35 33 / 0.1);
+
+  /* Tailwind transition 工具类的默认时长与缓动（15.1） */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  color-scheme: light;
+  --margin-page: 64px;
+  --gutter: 32px;
+  --measure: 34em;
+  --container-max: 1440px;
+  --space-caption: 12px;
+  --space-section-a: 96px;
+  --space-section-b: 128px;
+  --space-section-c: 160px;
+  --z-content: 0;
+  --z-sticky: 10;
+  --z-overlay: 20;
+  --z-lightbox: 30;
+  --z-modal: 40;
+  --dur-state: 120ms;
+  --dur-hover: 200ms;
+  --dur-enter: 320ms;
+  --dur-reveal: 900ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 1439px) {
+  :root {
+    --margin-page: 40px;
+  }
+}
+@media (max-width: 1023px) {
+  :root {
+    --margin-page: 40px;
+    --gutter: 24px;
+  }
+}
+@media (max-width: 767px) {
+  :root {
+    --margin-page: 20px;
+    --gutter: 16px;
+  }
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-autospace: normal;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}

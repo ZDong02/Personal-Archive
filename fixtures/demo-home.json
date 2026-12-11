@@ -1,0 +1,146 @@
+{
+  "site": {
+    "name": "Personal Archive",
+    "intro": "把日常、影像与读过的书，收进一本持续生长的私人刊物。",
+    "aboutTeaser": "住在城市边缘，白天做设计，傍晚散步。拍照、看电影、读书，偶尔写下一些不成篇的句子。",
+    "established": 2026
+  },
+  "heroImage": {
+    "src": "/demo/photos/kamo-river.jpg",
+    "alt": "鸭川河岸的木屋与堤岸上的行人",
+    "width": 2000,
+    "height": 1125
+  },
+  "moments": [
+    {
+      "id": "bookshop",
+      "plate": "PLATE 01",
+      "caption": "旧书店 · 神保町 · 2026.09.27",
+      "ratio": "4/5",
+      "image": {
+        "src": "/demo/photos/jinbocho-books.jpg",
+        "alt": "旧书店里堆到天花板的书架",
+        "width": 681,
+        "height": 1024
+      }
+    },
+    {
+      "id": "riverbank",
+      "plate": "PLATE 02",
+      "caption": "河岸 · 京都 · 2026.11.03",
+      "ratio": "3/2",
+      "image": {
+        "src": "/demo/photos/kamo-grass.jpg",
+        "alt": "长满草的河岸与远处的桥",
+        "width": 960,
+        "height": 720
+      }
+    },
+    {
+      "id": "window-light",
+      "plate": "PLATE 03",
+      "caption": "窗边 · 家中 · 2026.10.02",
+      "ratio": "1/1",
+      "image": {
+        "src": "/demo/photos/window-curtain.jpg",
+        "alt": "窗帘半掩的窗与午后的光",
+        "width": 960,
+        "height": 720
+      }
+    }
+  ],
+  "journal": [
+    {
+      "id": "after-the-rain",
+      "date": "2026.12.03",
+      "title": "雨停之后的河岸",
+      "excerpt": "雨后的河面没有风，桥下的水把灯光揉成一条线。我站了很久，直到最后一班电车经过。",
+      "category": "生活记录",
+      "image": {
+        "src": "/demo/photos/kamo-river.jpg",
+        "alt": "鸭川河岸的木屋与堤岸上的行人",
+        "width": 2000,
+        "height": 1125
+      }
+    },
+    {
+      "id": "shelves-again",
+      "date": "2026.11.21",
+      "title": "把书架重新排了一遍",
+      "excerpt": "按颜色排过一次，又改回按主题。书脊朝向统一之后，找书反而慢了，但看起来安静。",
+      "category": "日常日志",
+      "image": {
+        "src": "/demo/photos/bookstore-station.jpg",
+        "alt": "车站里的小书店",
+        "width": 960,
+        "height": 720
+      }
+    },
+    {
+      "id": "three-films-in-november",
+      "date": "2026.11.09",
+      "title": "十一月看过的三部电影",
+      "excerpt": "一部关于日常，一部关于告别，还有一部没看完。记住的都是些很小的镜头。",
+      "category": "收藏",
+      "image": {
+        "src": "/demo/photos/mishima-platform.jpg",
+        "alt": "站台上的列车与等候的人",
+        "width": 960,
+        "height": 638
+      }
+    },
+    {
+      "id": "the-practice-of-slowing-down",
+      "date": "2026.10.28",
+      "title": "关于慢下来的练习",
+      "excerpt": "把晚饭后的半小时留给散步，不带耳机。路还是同一条，但听见的东西变多了。",
+      "category": "思考",
+      "image": {
+        "src": "/demo/photos/kamo-grass.jpg",
+        "alt": "长满草的河岸与远处的桥",
+        "width": 960,
+        "height": 720
+      }
+    }
+  ],
+  "collection": {
+    "id": "perfect-days",
+    "title": "完美的日子",
+    "originalTitle": "Perfect Days",
+    "creator": "维姆·文德斯",
+    "releaseYear": 2023,
+    "category": "MOVIES",
+    "collectedAt": "2026.11.16",
+    "note": "看完之后想去扫一次街。电影里那些重复的清晨，比很多宏大的故事更接近生活本来的样子。",
+    "rating": 4,
+    "cover": {
+      "src": "/demo/photos/ponto-cho.jpg",
+      "alt": "挂着灯笼的窄巷",
+      "width": 960,
+      "height": 1280
+    }
+  },
+  "garden": [
+    {
+      "id": "two-scales-of-recording",
+      "title": "关于「记录」的两个尺度",
+      "topic": "写作",
+      "updated": "2026.12.05",
+      "backlinks": 3
+    },
+    {
+      "id": "film-scan-color-cast",
+      "title": "胶片扫描的颜色偏差",
+      "topic": "摄影",
+      "updated": "2026.11.30",
+      "backlinks": 1
+    },
+    {
+      "id": "weekly-inbox-reset",
+      "title": "每周整理一次收件箱",
+      "topic": "习惯",
+      "updated": "2026.11.18",
+      "backlinks": 2
+    }
+  ]
+}

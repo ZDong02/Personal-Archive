@@ -1,0 +1,48 @@
+{
+  "name": "personal-archive",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "fonts:build": "tsx scripts/build-font-subset.ts",
+    "media:process": "tsx scripts/process-media.ts",
+    "owner:init": "tsx scripts/init-owner.ts",
+    "check": "node scripts/check-discipline.mjs",
+    "backup:db": "tsx scripts/backup-db.ts",
+    "backup:media": "tsx scripts/sync-media.ts",
+    "visual:check": "node scripts/visual-check.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "motion": "15.0.2",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "subset-font": "2.10.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "^4",
+    "typescript": "5.9.3",
+    "vitest": "^5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

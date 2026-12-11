@@ -1,0 +1,186 @@
+/**
+ * RLS 用例（12.5）。
+ * 需要真实的 Supabase 测试项目与四个测试账户：
+ *   SUPABASE_TEST_URL / SUPABASE_TEST_ANON_KEY / SUPABASE_TEST_SERVICE_ROLE_KEY
+ *   RLS_PENDING_EMAIL/PASSWORD、RLS_ACTIVE_EMAIL/PASSWORD、
+ *   RLS_OWNER_EMAIL/PASSWORD、RLS_SUSPENDED_EMAIL/PASSWORD
+ * 未配置时整组跳过，并在控制台明确说明，避免把“未运行”误报为“通过”。
+ */
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { beforeAll, describe, expect, it } from "vitest";
+
+const url = process.env.SUPABASE_TEST_URL;
+const anonKey = process.env.SUPABASE_TEST_ANON_KEY;
+const serviceKey = process.env.SUPABASE_TEST_SERVICE_ROLE_KEY;
+const configured = Boolean(url && anonKey && serviceKey);
+const suite = configured ? describe : describe.skip;
+
+if (!configured) {
+  console.warn("[rls] 跳过：未提供 SUPABASE_TEST_URL / ANON_KEY / SERVICE_ROLE_KEY。");
+}
+
+function credentials(prefix: string) {
+  return {
+    email: process.env[`RLS_${prefix}_EMAIL`] ?? "",
+    password: process.env[`RLS_${prefix}_PASSWORD`] ?? "",
+  };
+}
+
+async function signIn(email: string, password: string): Promise<SupabaseClient> {
+  const client = createClient(url!, anonKey!, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(`sign-in failed: ${error.message}`);
+  return client;
+}
+
+suite("RLS（12.5）", () => {
+  let anon: SupabaseClient;
+  let pending: SupabaseClient;
+  let suspended: SupabaseClient;
+  let active: SupabaseClient;
+  let owner: SupabaseClient;
+  let draftArticleId: string;
+
+  beforeAll(async () => {
+    anon = createClient(url!, anonKey!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const [pendingCreds, activeCreds, ownerCreds, suspendedCreds] = [
+      credentials("PENDING"),
+      credentials("ACTIVE"),
+      credentials("OWNER"),
+      credentials("SUSPENDED"),
+    ];
+    [pending, active, owner, suspended] = await Promise.all([
+      signIn(pendingCreds.email, pendingCreds.password),
+      signIn(activeCreds.email, activeCreds.password),
+      signIn(ownerCreds.email, ownerCreds.password),
+      signIn(suspendedCreds.email, suspendedCreds.password),
+    ]);
+
+    const { data, error } = await owner
+      .from("articles")
+      .insert({
+        title: "RLS draft fixture",
+        slug: `rls-draft-${Date.now()}`,
+        status: "draft",
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    draftArticleId = data.id as string;
+  });
+
+  it("1. anon 读 articles 得到 0 行", async () => {
+    const { data, error } = await anon.from("articles").select("id");
+    expect(error).toBeNull();
+    expect(data).toEqual([]);
+  });
+
+  it("2. PENDING 读 articles 得到 0 行", async () => {
+    const { data } = await pending.from("articles").select("id");
+    expect(data).toEqual([]);
+  });
+
+  it("3. SUSPENDED 读 articles 得到 0 行", async () => {
+    const { data } = await suspended.from("articles").select("id");
+    expect(data).toEqual([]);
+  });
+
+  it("4. ACTIVE 读 draft 得到 0 行", async () => {
+    const { data } = await active.from("articles").select("id").eq("id", draftArticleId);
+    expect(data).toEqual([]);
+  });
+
+  it("5. ACTIVE 读 published 可见", async () => {
+    const { data: published, error } = await owner
+      .from("articles")
+      .insert({
+        title: "RLS published fixture",
+        slug: `rls-published-${Date.now()}`,
+        status: "published",
+        published_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    expect(error).toBeNull();
+    const { data } = await active.from("articles").select("id").eq("id", published!.id);
+    expect(data?.length).toBe(1);
+  });
+
+  it("6. ACTIVE 插入 article 被拒绝", async () => {
+    const { error } = await active.from("articles").insert({ title: "nope", slug: `nope-${Date.now()}` });
+    expect(error).not.toBeNull();
+  });
+
+  it("7. ACTIVE 把自身 role 改为 OWNER 被拒绝", async () => {
+    const { data: user } = await active.auth.getUser();
+    const { error } = await active
+      .from("profiles")
+      .update({ role: "OWNER" })
+      .eq("id", user.user!.id);
+    expect(error).not.toBeNull();
+  });
+
+  it("8. ACTIVE 把自身 status 改为 SUSPENDED 被拒绝", async () => {
+    const { data: user } = await active.auth.getUser();
+    const { error } = await active
+      .from("profiles")
+      .update({ status: "SUSPENDED" })
+      .eq("id", user.user!.id);
+    expect(error).not.toBeNull();
+  });
+
+  it("9. 注册接口传 role=OWNER 仍落库为 MEMBER", async () => {
+    const email = `rls-signup-${Date.now()}@example.test`;
+    const client = createClient(url!, anonKey!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data, error } = await client.auth.signUp({
+      email,
+      password: "correct-horse-battery-staple",
+      options: { data: { role: "OWNER", username: `signup${Date.now()}` } },
+    });
+    expect(error).toBeNull();
+    if (!data.user) return;
+    const admin = createClient(url!, serviceKey!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("role,status")
+      .eq("id", data.user.id)
+      .single();
+    expect(profile?.role).toBe("MEMBER");
+    expect(profile?.status).toBe("PENDING");
+  });
+
+  it("10. OWNER 读全部可见", async () => {
+    const { data, error } = await owner.from("articles").select("id").eq("id", draftArticleId);
+    expect(error).toBeNull();
+    expect(data?.length).toBe(1);
+  });
+
+  it("11. 匿名请求 /media/[id] 重定向到 /login", async () => {
+    const response = await fetch(
+      `${process.env.SUPABASE_TEST_SITE_URL ?? "http://localhost:3000"}/media/00000000-0000-4000-8000-000000000000`,
+      { redirect: "manual" },
+    );
+    expect([302, 307]).toContain(response.status);
+    expect(response.headers.get("location")).toContain("/login");
+  });
+
+  it("12. ACTIVE 请求非法 variant 得到 400", async () => {
+    const { data: session } = await active.auth.getSession();
+    const response = await fetch(
+      `${process.env.SUPABASE_TEST_SITE_URL ?? "http://localhost:3000"}/media/00000000-0000-4000-8000-000000000000?variant=999`,
+      {
+        headers: { Authorization: `Bearer ${session.session?.access_token ?? ""}` },
+        redirect: "manual",
+      },
+    );
+    expect(response.status).toBe(400);
+  });
+});

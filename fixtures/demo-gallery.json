@@ -1,0 +1,95 @@
+{
+  "categories": [
+    "街景",
+    "室内",
+    "静物",
+    "路上"
+  ],
+  "dateRange": "2026.05 — 2026.11",
+  "photos": [
+    {
+      "id": "kamo-river",
+      "caption": "河岸 · 京都 · 2026.11.03",
+      "ratio": "16/9",
+      "plate": "PLATE 01",
+      "category": "街景",
+      "date": "2026.11.03",
+      "image": {
+        "src": "/demo/photos/kamo-river.jpg",
+        "alt": "鸭川河岸的木屋与堤岸上的行人",
+        "width": 2000,
+        "height": 1125
+      }
+    },
+    {
+      "id": "ponto-cho",
+      "caption": "巷子 · 京都 · 2026.10.19",
+      "ratio": "3/4",
+      "plate": "PLATE 02",
+      "category": "街景",
+      "date": "2026.10.19",
+      "image": {
+        "src": "/demo/photos/ponto-cho.jpg",
+        "alt": "挂着灯笼的窄巷",
+        "width": 960,
+        "height": 1280
+      }
+    },
+    {
+      "id": "jinbocho-books",
+      "caption": "旧书店 · 神保町 · 2026.09.27",
+      "ratio": "2/3",
+      "plate": "PLATE 03",
+      "category": "室内",
+      "date": "2026.09.27",
+      "image": {
+        "src": "/demo/photos/jinbocho-books.jpg",
+        "alt": "旧书店里堆到天花板的书架",
+        "width": 681,
+        "height": 1024
+      }
+    },
+    {
+      "id": "window-curtain",
+      "caption": "窗边 · 家中 · 2026.10.02",
+      "ratio": "4/3",
+      "plate": "PLATE 05",
+      "category": "室内",
+      "date": "2026.10.02",
+      "image": {
+        "src": "/demo/photos/window-curtain.jpg",
+        "alt": "窗帘半掩的窗与午后的光",
+        "width": 960,
+        "height": 720
+      }
+    },
+    {
+      "id": "mishima-platform",
+      "caption": "站台 · 三岛 · 2026.07.22",
+      "ratio": "3/2",
+      "plate": "PLATE 06",
+      "category": "路上",
+      "date": "2026.07.22",
+      "image": {
+        "src": "/demo/photos/mishima-platform.jpg",
+        "alt": "站台上的列车与等候的人",
+        "width": 960,
+        "height": 638
+      }
+    },
+    {
+      "id": "bicycle",
+      "caption": "自行车 · 京都 · 2026.06.11",
+      "ratio": "4/3",
+      "plate": "PLATE 07",
+      "category": "静物",
+      "date": "2026.06.11",
+      "image": {
+        "src": "/demo/photos/bicycle.jpg",
+        "alt": "树荫下停着的自行车",
+        "width": 960,
+        "height": 723
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+# 决策记录
+
+日期均为 2026-12-11。文档与代码冲突时以总提示词 v2 为准；本文记录实现中必须落地的取舍。
+
+## D-001 包管理器使用 npm
+
+环境未安装 pnpm（`corepack enable` 因权限失败），项目使用 npm 12。文档中的 `pnpm build / pnpm lint / pnpm test` 等价为 `npm run build / npm run lint / npm test`。不改变任何工程约束。
+
+## D-002 不启用 cacheComponents
+
+Next.js 16.5 模板默认开启 `cacheComponents: true`（PPR）。本项目所有内容页依赖会话与 RLS，Phase 3 起为动态渲染；为避免在权限落地前引入 Suspense 边界与缓存语义分叉，Phase 1 关闭该选项。Phase 3 若启用，必须逐页补齐 Suspense 并重新跑视觉与权限验收。
+
+## D-003 中文字体子集采用站点用字优先 + 1200 常用字
+
+按 3500 常用字的 4 片实测为 124–174KB，超过 4.3.2 的「单片 ≤120KB」硬上限。折中为：
+
+- 思源黑体 400：站点用字 + 1200 常用字，4 片，37.2 / 42.3 / 48.5 / 48.1 KiB。
+- 思源宋体 500：站点用字 + 1200 常用字，4 片，48.0 / 54.3 / 61.8 / 62.1 KiB。
+
+站点全部文案用字从 `design/fonts/src/site-chars.txt` 注入子集，保证界面字形命中；站点外的新增常用字由频率表补足。生僻字回退 `PingFang SC` / `Microsoft YaHei` / `Songti SC` / `SimSun`。覆盖字量已记录在 `design/tokens.md`，变更需走 21 章流程。
+
+## D-004 首屏字体文件数的解释与现状（已由 D-013 解决）
+
+16.1 同时要求「单个字体分片 ≤120KB」与「首屏字体文件数 ≤4」。在 4 片中文 + 西文必须自托管的前提下，两者无法同时满足：HOME 首屏实际下载 2 个西文字体 + 4 个中文分片 = 6 个文件（站点用字优化后中文共约 307KB，西文 168KB；优化前中文约 386KB）。
+
+采取的缓解：中文字片 `preload: false`，由 unicode-range 按需下载；两个西文字体预载；`display: swap` 保证 LCP 文本不被字体阻塞。此项作为已知风险记录在 `docs/qa.md`，在 Phase 6 性能验收时用真实字段数据复核；若仍不达标，优先合并分片或进一步缩减字表。
+
+## D-005 演示影像：纸面占位板 + 已登记的 Commons 照片
+
+Phase 1 不引入第三方图片，`Figure` 渲染 `paper-alt` 纸面块并按原始比例预留空间。Phase 2 为验证真实图片下的构图、图注与灯箱，引入 10 张 Wikimedia Commons 的自由授权照片（CC0 / CC BY / CC BY-SA），统一缩放至最长边 2000px、轻微降饱和提亮、剥离元数据，逐条登记在 `docs/assets-license.md`。
+
+这些照片**不是站长的个人照片**，上线前必须替换；页脚保留一行演示影像署名。没有照片的槽位（例如 ABOUT 肖像）继续使用纸面占位板，不伪造人物。黑白照片 `kamo-dusk` 仅用于《海景》摄影集的封面，不放入彩色画廊，避免破坏占位素材的同风格要求。
+
+## D-006 FEATURED COLLECTION 封面宽度的处理
+
+HOME 第 5 区块保持 L2 的 5 / 7 跨栏与 2:3 封面比例。若封面撑满 7 栏，在 1440 视口下高度约 1110px，单张封面占满一屏。实现为在 7 栏区域内右对齐、宽度 2/3（约 493px），保留负空间与海报感；不改变 L2 的栅格声明。
+
+## D-007 L5 竖图图注置于下方
+
+4.7.4 规定竖图 ≥lg 图注右置（最大 20em）。在 L5 的 5 / 4 / 3 三栏并置中，右置图注会把 5 栏内的图片压缩到约 190px，破坏构图与可读性。按 3.1「视觉与信息架构冲突先改构图」与构图规则优先，L5 的三张图统一图注在下；文章正文中的竖图仍按 4.7.4 右置。Phase 2 实现 JOURNAL 详情时执行右置规则。
+
+## D-008 移动端菜单使用原生 `<dialog>`
+
+全屏菜单采用 `showModal()` 的原生 dialog：内置焦点陷阱、Esc 关闭与返回焦点，避免重复实现 16.5 的覆盖层逻辑。滚动锁定通过 `documentElement.style.overflow` 实现；关闭后恢复。
+
+## D-009 全站 noindex
+
+按 17 章，`robots.txt` 只含 `Disallow: /`，页面 metadata 与响应头均为 `noindex`，认证页额外 `noarchive`。不生成 sitemap，不配置 Open Graph 图。
+
+## D-010 视觉检查脚本跨平台实现
+
+附录 C 的 grep 命令在 Git Bash 可用；为保证 Windows/CI 一致，F4/F5 实现为 `scripts/check-discipline.mjs`，规则与文档一一对应，并额外覆盖任意 `z-index`。`npm run check` 输出为空才通过。
+
+## D-011 画廊三档布局使用 CSS 显隐而非 JS 重排
+
+L7 需要 1 / 2 / 3 列三套分配。若用 `matchMedia` 在挂载后切换列数，首屏会产生明显 CLS。实现为三套列分配同时存在于 DOM，用 `hidden md:grid lg:grid` 等断点类切换；同一时刻只有一套可见并进入无障碍树，隐藏套的 lazy 图片不会下载。代价是 DOM 中照片节点 ×3，可接受。
+
+## D-012 灯箱使用原生 `<dialog>` 与 paper 焦点环
+
+灯箱以 `showModal()` 获得原生焦点陷阱与背景惰性；焦点顺序按 DOM 排列为 关闭 → 上一张 → 下一张 → 信息。Esc 由原生行为与显式处理共同关闭，关闭后焦点回到触发缩略图；方向键/Home/End 与 48px 滑动阈值另实现。在 ink 底上，全局 `accent-text` 焦点环对比不足 3:1，故灯箱内以 `.lightbox :focus-visible { outline-color: paper }` 覆盖，保持 2px 环与可见性。
+
+## D-013 首屏字体改为 HOME 用字独立分片（解决 D-004 冲突）
+
+D-004 记录的 6 文件冲突已解决，16.1 的两条硬约束现在同时满足：
+
+- 第 0 片按 HOME 渲染用字生成：从 `fixtures/demo-home.json`、HOME 组件树、共享基元与布局文案提取汉字（脚本生成 `design/fonts/first-screen-chars.txt`，461 字）；其余字表按码位三等分。
+- 每片 `unicode-range` 取该片在全局码位序列中的连续段，各片区间互不重叠；首屏文字只命中第 0 片，不再像旧的连续区块方案那样触发 4 个中文字片。
+- 实测：黑体 0–3 片 64.0 / 32.0 / 39.0 / 43.0 KiB，宋体 82.1 / 42.0 / 49.7 / 54.9 KiB，全部 ≤120KB。HOME 实测下载 3 个字体文件（Inter、Source Serif 4、noto-sans-sc-0）；宋体中文字片在 HOME 没有中文 display 文案，因此不下载，上限 4 的余量保留给未来首屏增加中文标题。
+- 验证：`tests/fonts.test.ts` 新增「首屏用字全部命中第 0 片且各片区间不重叠」；`npm run visual:check` 新增首屏字体请求数 ≤4 的断言；渲染后的 HOME HTML 用字（274 个汉字 + 标点）与首屏字表逐字核对无缺失。
+- 维护：HOME 文案变更后重跑 `npm run fonts:build` 并同步 `lib/fonts.ts` 的 8 个 range 字面量；若首屏片超过 120KB，脚本会直接失败。

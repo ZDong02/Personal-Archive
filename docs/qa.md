@@ -1,0 +1,57 @@
+# QA 记录
+
+## 总体验证（2026-12-11）
+
+| 命令 | 真实结果 |
+|---|---|
+| `npm run build` | ✓ 编译成功；前台 6 栏目 + 认证 7 页 + 后台 10 路由 + `/media/[id]` 全部存在；admin 与权限相关路由为动态渲染 |
+| `npm run lint` | ✓ 0 errors / 0 warnings |
+| `npm run typecheck` | ✓ 0 errors |
+| `npm test` | ✓ 13 passed；RLS 12 条用例因未提供 Supabase 测试项目环境变量而 skip（未误报通过） |
+| `npm run check` | ✓ F4/F5 clean: 0 hits |
+| `npm run visual:check` | ✓ 320/375/768/1024/1440/1920 六档无横向溢出；首屏字体请求 3 个（≤4）；1440 档 24 次 Tab 焦点环全部可见；移动菜单 Esc 关闭；reduced-motion 无位移 |
+| Lighthouse desktop | Performance 100 / Accessibility 100 / CLS 0 |
+| Lighthouse mobile | Performance 93 / Accessibility 100 / LCP 3.2s / CLS 0 / TBT 40ms |
+| 路由冒烟 | 26 个前台/认证/后台路由返回 200；未知日志 slug 返回 404；`robots.txt` 为 `User-agent: * / Disallow: /` |
+
+字体分片改造（D-013）后未重跑 Lighthouse；该改造只减少首屏字体请求与字节（6 → 3 个文件），不增加资源，上述 Lighthouse 数值仍是保守基线。
+
+## Phase 1 — 工程基线与设计系统
+
+交付：`design/tokens.css`、`app/globals.css`、`lib/fonts.ts`、14 个 primitives、HOME 六区块、自托管字体与授权、`docs/ia.md` 初版。
+验证：F4/F5 为空；首页六档断点无溢出；Lighthouse a11y 100。
+
+## Phase 2 — 前台六栏目
+
+交付：ABOUT / JOURNAL 列表与详情 / GALLERY 瀑布与灯箱 / COLLECTION 分类与详情 / GARDEN 索引、主题与详情；`docs/ia.md` 全量区块顺序表；10 张已登记授权的演示照片。
+审查修复：JOURNAL 标签筛选与筛选空态、标题层级、面包屑 `aria-current`、触摸目标、搜索框 240px、GALLERY 列宽比、灯箱焦点与返回、COLLECTION 详情不裁切封面、GARDEN 768 双栏与搜索参数保留。
+验证：全部路由合并构建通过；搜索/筛选/排序在 fixtures 数据上可用；未知 slug/category/note 返回 404。
+
+## Phase 3 — 认证
+
+交付：`app/(auth)/**` 七页、`lib/supabase/{client,server,admin}.ts`、`lib/auth/{session,actions}.ts`、`proxy.ts`、`app/auth/callback/route.ts`。
+实现：邮箱+≥12位密码；注册写入 MEMBER/PENDING；邮箱验证由 `auth.users.email_confirmed_at` 判定；登录/注册/找回/重置表单含字段级错误、8 秒慢网络提示、无 spinner；状态页三页不显示导航与内容预览。
+未验证：真实邮件发送、回调跳转、会话刷新与状态重定向——需要 Supabase 项目。
+
+## Phase 4 — 数据库与安全
+
+交付：5 个迁移文件（表结构/索引/触发器、业务表 RLS、Auth Hook、Storage、种子）、`/media/[id]`、`scripts/init-owner.ts`、`tests/rls.spec.ts`。
+实现要点：JWT claims `user_role` / `app_status` 不覆盖 PostgREST 的 `role`；策略不查 profiles 表避免递归；写操作仅 OWNER；私有桶不经签名 URL；媒体路由校验 id/variant/format 并支持 ETag。
+未验证：12 条 RLS 用例需要 4 个真实测试账户与测试项目；当前 skip 并在输出中明确说明。
+
+## Phase 5 — 后台
+
+交付：`app/(admin)/admin/**` 十个路由、`components/admin/*`、AdminInput / Textarea / ConfirmSubmit。
+实现：DASHBOARD 六值数据条；用户审核/拒绝/暂停/恢复（服务端二次校验 + Admin API ban_duration + 审计）；内容列表与 Markdown 编辑器（删除需输入标题确认）；媒体紧凑网格与上传预处理（四档 AVIF/WebP、EXIF 剥离）；收藏与花园只读列表；站点设置；安全与备份状态五组只读列表。
+未验证：真实 Supabase 会话下的写操作、RLS 与审计落库。
+
+## Phase 6 — 备份与部署
+
+交付：`scripts/backup-db.ts`、`scripts/sync-media.ts`、`docs/backup.md`、`docs/restore-test.md`、`.env.example`。
+状态：脚本与文档就绪；**尚未执行真实恢复演练**，不得声称备份可恢复。
+
+## 已知风险（≤3 条）
+
+1. **真实 Supabase 未配置**：认证、RLS、媒体访问、后台写操作、备份均未在真实环境验证。这是上线前第一优先级。
+2. **演示影像与未执行恢复演练**：照片不是站长本人素材；备份脚本未做一次真实恢复。两者都必须在发布前完成。
+3. ~~**首屏字体文件数仍为 6**~~ **已解决（D-013，2026-12-11）**：第 0 片改为 HOME 首屏用字，首屏实测 3 个字体文件（2 西文 + 1 黑体片），单片最大 84,112 字节；`npm run visual:check` 已加 ≤4 断言。

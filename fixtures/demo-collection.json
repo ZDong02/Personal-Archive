@@ -1,0 +1,197 @@
+{
+  "items": [
+    {
+      "id": "perfect-days",
+      "category": "MOVIES",
+      "title": "完美的日子",
+      "originalTitle": "Perfect Days",
+      "creator": "维姆·文德斯",
+      "genre": "剧情",
+      "releaseYear": 2023,
+      "collectedAt": "2026.11.16",
+      "description": "东京公厕清洁工的日常，清晨、磁带、树影和一本本旧书。",
+      "note": "看完之后想去扫一次街。电影里那些重复的清晨，比很多宏大的故事更接近生活本来的样子。",
+      "rating": 4,
+      "tags": ["日常", "东京", "文德斯"],
+      "cover": {
+        "src": "/demo/photos/mishima-platform.jpg",
+        "alt": "站台上的列车与等候的人",
+        "width": 960,
+        "height": 638
+      },
+      "relatedArticles": [
+        { "slug": "after-the-rain", "title": "雨停之后的河岸" },
+        { "slug": "three-films-in-november", "title": "十一月看过的三部电影" }
+      ],
+      "relatedNotes": [
+        { "id": "two-scales-of-recording", "title": "关于「记录」的两个尺度" }
+      ]
+    },
+    {
+      "id": "still-walking",
+      "category": "MOVIES",
+      "title": "步履不停",
+      "originalTitle": "歩いても 歩いても",
+      "creator": "是枝裕和",
+      "genre": "剧情 / 家庭",
+      "releaseYear": 2008,
+      "collectedAt": "2026.10.21",
+      "description": "一次家庭聚会，一顿饭，一些没有说出口的话。",
+      "note": "看第二遍才注意到餐桌上的位置关系。很多话都没有说完，但家里人都知道彼此的意思。",
+      "rating": 5,
+      "tags": ["家庭", "是枝裕和", "日常"],
+      "cover": {
+        "src": "/demo/photos/kamo-grass.jpg",
+        "alt": "长满草的河岸与远处的桥",
+        "width": 960,
+        "height": 720
+      },
+      "relatedArticles": [
+        { "slug": "three-films-in-november", "title": "十一月看过的三部电影" }
+      ],
+      "relatedNotes": []
+    },
+    {
+      "id": "burning",
+      "category": "MOVIES",
+      "title": "燃烧",
+      "originalTitle": "버닝",
+      "creator": "李沧东",
+      "genre": "剧情 / 悬疑",
+      "releaseYear": 2018,
+      "collectedAt": "2026.09.08",
+      "description": "一个年轻人、一个女孩和一座温室，空气里始终有没被解释的东西。",
+      "note": "最喜欢的不是谜底，而是那些停顿。镜头停在人物脸上，时间变长，答案反而退远了。",
+      "rating": 4,
+      "tags": ["李沧东", "悬疑", "改编"],
+      "cover": {
+        "src": "/demo/photos/ponto-cho.jpg",
+        "alt": "挂着灯笼的窄巷",
+        "width": 960,
+        "height": 1280
+      },
+      "relatedArticles": [],
+      "relatedNotes": []
+    },
+    {
+      "id": "async",
+      "category": "MUSIC",
+      "title": "async",
+      "originalTitle": "async",
+      "creator": "坂本龍一",
+      "genre": "电子 / 环境",
+      "releaseYear": 2017,
+      "collectedAt": "2026.08.30",
+      "description": "钢琴、噪音与留白，像一间能听见空气流动的房间。",
+      "note": "整张专辑最动人的地方是它不急着取悦谁。把音量调低之后，细节反而更清楚。",
+      "rating": 5,
+      "tags": ["坂本龍一", "环境音乐", "工作背景"],
+      "cover": {
+        "src": "/demo/photos/window-curtain.jpg",
+        "alt": "窗帘半掩的窗与午后的光",
+        "width": 960,
+        "height": 720
+      },
+      "relatedArticles": [],
+      "relatedNotes": []
+    },
+    {
+      "id": "adventure",
+      "category": "MUSIC",
+      "title": "华丽的冒险",
+      "originalTitle": "华丽的冒险",
+      "creator": "陈绮贞",
+      "genre": "流行 / 民谣",
+      "releaseYear": 2005,
+      "collectedAt": "2026.07.14",
+      "description": "一张很适合在秋天走路的专辑，木吉他和弦乐都留着旧的温度。",
+      "note": "每隔几年会重听一次。以前喜欢旋律，现在更喜欢录音里那些不够完美的呼吸声。",
+      "rating": 4,
+      "tags": ["华语", "民谣", "旧唱片"],
+      "cover": {
+        "src": "/demo/photos/bookstore-station.jpg",
+        "alt": "车站里的小书店",
+        "width": 960,
+        "height": 720
+      },
+      "relatedArticles": [],
+      "relatedNotes": []
+    },
+    {
+      "id": "invisible-cities",
+      "category": "BOOKS",
+      "title": "看不见的城市",
+      "originalTitle": "Le città invisibili",
+      "creator": "伊塔洛·卡尔维诺",
+      "genre": "小说 / 随笔",
+      "releaseYear": 1972,
+      "collectedAt": "2026.08.02",
+      "description": "马可·波罗向忽必烈讲述五十五座城市，每一座都是记忆与欲望的变形。",
+      "note": "读的时候会想起自己去过的地方，但它们很快又变成书里的样子。城市也许从来不是一个地点。",
+      "rating": 5,
+      "tags": ["卡尔维诺", "城市", "重读"],
+      "cover": {
+        "src": "/demo/photos/jinbocho-books.jpg",
+        "alt": "旧书店里堆到天花板的书架",
+        "width": 681,
+        "height": 1024
+      },
+      "relatedArticles": [
+        { "slug": "after-the-rain", "title": "雨停之后的河岸" }
+      ],
+      "relatedNotes": [
+        { "id": "two-scales-of-recording", "title": "关于「记录」的两个尺度" }
+      ]
+    },
+    {
+      "id": "in-praise-of-shadows",
+      "category": "BOOKS",
+      "title": "阴翳礼赞",
+      "originalTitle": "陰翳礼讃",
+      "creator": "谷崎润一郎",
+      "genre": "随笔",
+      "releaseYear": 1933,
+      "collectedAt": "2026.06.19",
+      "description": "关于漆器、纸、昏暗与日本式空间的随笔。",
+      "note": "读完会开始留意房间里那些没有被照亮的角落。阴影不是缺少光，而是另一种完成。",
+      "rating": 4,
+      "tags": ["谷崎润一郎", "日本美学", "随笔"],
+      "cover": {
+        "src": "/demo/photos/bicycle.jpg",
+        "alt": "树荫下停着的自行车",
+        "width": 960,
+        "height": 723
+      },
+      "relatedArticles": [],
+      "relatedNotes": [
+        { "id": "reread-in-praise-of-shadows", "title": "重读《阴翳礼赞》" }
+      ]
+    },
+    {
+      "id": "seascapes",
+      "category": "ART",
+      "title": "海景",
+      "originalTitle": "Seascapes",
+      "creator": "杉本博司",
+      "genre": "摄影集",
+      "releaseYear": 1980,
+      "collectedAt": "2026.05.27",
+      "description": "同一片海与天空，被一张张黑白照片反复削减到只剩时间。",
+      "note": "看久了会分不清照片里是海还是空气。构图几乎都一样，但每一张的呼吸不同。",
+      "rating": 4,
+      "tags": ["杉本博司", "黑白", "摄影集"],
+      "cover": {
+        "src": "/demo/photos/kamo-dusk.jpg",
+        "alt": "傍晚的河面与对岸的灯光",
+        "width": 2000,
+        "height": 1271
+      },
+      "relatedArticles": [
+        { "slug": "first-roll-of-35mm", "title": "第一次用 35mm 拍完整卷" }
+      ],
+      "relatedNotes": [
+        { "id": "film-scan-color-cast", "title": "胶片扫描的颜色偏差" }
+      ]
+    }
+  ]
+}

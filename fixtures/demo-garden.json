@@ -1,0 +1,239 @@
+{
+  "topics": [
+    {
+      "slug": "writing",
+      "name": "写作",
+      "description": "关于写作、记录与表达的半成品。",
+      "noteCount": 2,
+      "updated": "2026.12.05"
+    },
+    {
+      "slug": "photography",
+      "name": "摄影",
+      "description": "胶片、扫描、构图与看图的方式。",
+      "noteCount": 2,
+      "updated": "2026.11.30"
+    },
+    {
+      "slug": "habits",
+      "name": "习惯",
+      "description": "让日常稳定下来的小动作。",
+      "noteCount": 1,
+      "updated": "2026.11.18"
+    },
+    {
+      "slug": "tools",
+      "name": "工具",
+      "description": "纸、笔、软件与工作流。",
+      "noteCount": 1,
+      "updated": "2026.11.08"
+    }
+  ],
+  "notes": [
+    {
+      "id": "two-scales-of-recording",
+      "title": "关于「记录」的两个尺度",
+      "topic": "写作",
+      "status": "growing",
+      "created": "2026.11.02",
+      "updated": "2026.12.05",
+      "content": [
+        "记录有两个尺度：一个是事件，一个是状态。事件有开始和结束，状态没有。大多数时候，我记下的是后者：下午的光线、走路的节奏、读到哪里停住。",
+        "事件适合写给别人看，状态更像留给自己。它们不需要完整的句子，甚至不需要被再次打开。写下来这个动作本身，就已经把一天放回了原位。",
+        "所以这里的很多笔记都很短。短不是省略，而是承认：有些东西只值得这么长。"
+      ],
+      "images": [
+        {
+          "src": "/demo/photos/jinbocho-books.jpg",
+          "alt": "旧书店里堆到天花板的书架",
+          "width": 681,
+          "height": 1024,
+          "caption": "书架 · 神保町 · 2026.11.30"
+        }
+      ],
+      "backlinks": [
+        {
+          "id": "film-scan-color-cast",
+          "title": "胶片扫描的颜色偏差"
+        },
+        {
+          "id": "caption-writing",
+          "title": "怎么给照片写图注"
+        },
+        {
+          "id": "one-notebook",
+          "title": "用一个笔记本收拢所有待办"
+        }
+      ],
+      "related": [
+        {
+          "type": "journal",
+          "id": "after-the-rain",
+          "title": "雨停之后的河岸"
+        },
+        {
+          "type": "collection",
+          "id": "invisible-cities",
+          "title": "看不见的城市"
+        }
+      ]
+    },
+    {
+      "id": "film-scan-color-cast",
+      "title": "胶片扫描的颜色偏差",
+      "topic": "摄影",
+      "status": "seedling",
+      "created": "2026.11.24",
+      "updated": "2026.11.30",
+      "content": [
+        "同一卷胶片，店扫和自扫的颜色可以差很远。店扫偏青，自扫偏黄，但后者更接近我记得的那个下午。",
+        "暂时不打算统一。颜色不是错误，是冲洗和扫描留下的另一种笔迹。等积累够一卷的量，再决定要不要做一套自己的预设。"
+      ],
+      "images": [
+        {
+          "src": "/demo/photos/kamo-grass.jpg",
+          "alt": "长满草的河岸与远处的桥",
+          "width": 960,
+          "height": 720,
+          "caption": "河岸 · 京都 · 2026.11.24"
+        }
+      ],
+      "backlinks": [
+        {
+          "id": "two-scales-of-recording",
+          "title": "关于「记录」的两个尺度"
+        }
+      ],
+      "related": [
+        {
+          "type": "journal",
+          "id": "first-roll-of-35mm",
+          "title": "第一次用 35mm 拍完整卷"
+        },
+        {
+          "type": "collection",
+          "id": "seascapes",
+          "title": "海景"
+        }
+      ]
+    },
+    {
+      "id": "weekly-inbox-reset",
+      "title": "每周整理一次收件箱",
+      "topic": "习惯",
+      "status": "evergreen",
+      "created": "2026.10.30",
+      "updated": "2026.11.18",
+      "content": [
+        "周五下班前留二十分钟，把收件箱清到零。能两分钟处理的立刻处理，其余的写成待办或归档。",
+        "这个习惯的价值不在效率，而在周末不再惦记那些没有回复的邮件。清空是一种心理上的关门。"
+      ],
+      "backlinks": [
+        {
+          "id": "two-scales-of-recording",
+          "title": "关于「记录」的两个尺度"
+        }
+      ],
+      "related": [
+        {
+          "type": "journal",
+          "id": "the-practice-of-slowing-down",
+          "title": "关于慢下来的练习"
+        }
+      ]
+    },
+    {
+      "id": "caption-writing",
+      "title": "怎么给照片写图注",
+      "topic": "摄影",
+      "status": "growing",
+      "created": "2026.11.05",
+      "updated": "2026.11.12",
+      "content": [
+        "图注只写三件事：主体、地点、日期。不写参数，也不写当时的心情。参数放在灯箱里，心情留给照片自己。",
+        "如果一张照片需要很长的解释才能被看懂，那可能是照片本身没说清楚。先换一张，再考虑加字。"
+      ],
+      "images": [
+        {
+          "src": "/demo/photos/window-curtain.jpg",
+          "alt": "窗帘半掩的窗与午后的光",
+          "width": 960,
+          "height": 720,
+          "caption": "窗边 · 家中 · 2026.11.12"
+        }
+      ],
+      "backlinks": [
+        {
+          "id": "film-scan-color-cast",
+          "title": "胶片扫描的颜色偏差"
+        }
+      ],
+      "related": [
+        {
+          "type": "journal",
+          "id": "after-the-rain",
+          "title": "雨停之后的河岸"
+        }
+      ]
+    },
+    {
+      "id": "one-notebook",
+      "title": "用一个笔记本收拢所有待办",
+      "topic": "工具",
+      "status": "seedling",
+      "created": "2026.11.01",
+      "updated": "2026.11.08",
+      "content": [
+        "试过很多待办软件，最后回到一个纸质笔记本。每天一页，左边写要做的事，右边写已经发生的事。",
+        "纸的好处是它不会提醒你，也不会同步到别处。写完一页就翻过去，第二天重新开始。"
+      ],
+      "backlinks": [
+        {
+          "id": "two-scales-of-recording",
+          "title": "关于「记录」的两个尺度"
+        }
+      ],
+      "related": [
+        {
+          "type": "journal",
+          "id": "shelves-again",
+          "title": "把书架重新排了一遍"
+        }
+      ]
+    },
+    {
+      "id": "reread-in-praise-of-shadows",
+      "title": "重读《阴翳礼赞》",
+      "topic": "写作",
+      "status": "evergreen",
+      "created": "2026.10.18",
+      "updated": "2026.10.26",
+      "content": [
+        "重读时注意到谷崎写的不只是美学，也是一种对速度和亮度的抵抗。他喜欢的房间是暗的、慢的、需要等待眼睛适应的。",
+        "这和我喜欢的照片很像：不是把一切照亮，而是留一部分在阴影里。"
+      ],
+      "images": [
+        {
+          "src": "/demo/photos/window-curtain.jpg",
+          "alt": "窗帘半掩的窗与午后的光",
+          "width": 960,
+          "height": 720,
+          "caption": "窗边 · 家中 · 2026.10.18"
+        }
+      ],
+      "backlinks": [
+        {
+          "id": "caption-writing",
+          "title": "怎么给照片写图注"
+        }
+      ],
+      "related": [
+        {
+          "type": "collection",
+          "id": "in-praise-of-shadows",
+          "title": "阴翳礼赞"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+@import "../design/tokens.css";
+
+/*
+ * 字体家族拼接（4.3.1：西文在前、中文兜底）。
+ * next/font 在 <html> 上注入 --font-inter / --font-noto-sans-* 等变量；
+ * 这里覆盖 @theme 中的示意栈，使 body 与 font-sans / font-display 工具类指向真实子集。
+ */
+:root {
+  --font-sans:
+    var(--font-inter), var(--font-noto-sans-0), var(--font-noto-sans-1),
+    var(--font-noto-sans-2), var(--font-noto-sans-3), "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --font-display:
+    var(--font-source-serif), var(--font-noto-serif-0), var(--font-noto-serif-1),
+    var(--font-noto-serif-2), var(--font-noto-serif-3), "Songti SC", "SimSun",
+    serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-kerning: normal;
+    font-feature-settings: "kern" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  a {
+    color: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+}
+
+/* 版心与 12 栏栅格（4.4.2 / 4.7.1） */
+.page-container {
+  width: 100%;
+  max-width: calc(var(--container-max) + var(--margin-page) * 2);
+  margin-inline: auto;
+  padding-inline: var(--margin-page);
+}
+
+.grid-editorial {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+
+@media (min-width: 768px) {
+  .grid-editorial {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-editorial {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.hero-screen {
+  min-height: max(100dvh, 640px);
+}
+
+/* 栏目首页首屏：72dvh（4.7.2） */
+.section-screen {
+  min-height: 72dvh;
+  padding-block: 64px;
+}
+
+/* JOURNAL / COLLECTION 列表标题区：240–280px，首条在 1440×900 首屏内可见（6.3 / 6.5） */
+.list-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 240px;
+  padding-block: 48px 32px;
+}
+
+@media (min-width: 1024px) {
+  .list-header {
+    min-height: 280px;
+  }
+}
+
+/* HOME hero 文字块距底：20 / 40 / 64px（14.2；40px 不在间距刻度内，故独立定义） */
+.hero-bottom {
+  padding-bottom: 20px;
+}
+
+@media (min-width: 768px) {
+  .hero-bottom {
+    padding-bottom: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-bottom {
+    padding-bottom: 64px;
+  }
+}
+
+/* 移动端全屏菜单：覆盖 100dvh（05 章 / 14.3） */
+.menu-screen {
+  height: 100dvh;
+}
+
+/* 主导航当前项：ink + 1px 下划线，offset 6px（05 章） */
+.nav-current {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+@supports not (height: 100dvh) {
+  .hero-screen {
+    min-height: max(100vh, 640px);
+  }
+}
+
+/* 文字列最大宽度（4.4.1） */
+.measure {
+  max-width: var(--measure);
+}
+
+/* Display Serif：palt 仅用于 display-1 / display-2 / h1（4.3.3） */
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-feature-settings: "palt" 1;
+  text-wrap: balance;
+}
+
+/* 正文排版（4.6） */
+.prose-editorial {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.85;
+  font-weight: 400;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1;
+  text-rendering: optimizeLegibility;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+  text-wrap: pretty;
+  max-width: var(--measure);
+}
+
+.prose-editorial > p + p {
+  margin-top: 1.85em;
+}
+
+.prose-editorial a {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+@supports (text-spacing-trim: trim-start) {
+  .prose-editorial {
+    text-spacing-trim: trim-start;
+  }
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 中文标签不使用字距与 uppercase（4.4.3.1） */
+.label-cn {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vertical-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* 认证页：移动端 20px 页边距；桌面表单距左栏 64px（7.2） */
+.auth-pad {
+  padding-inline: var(--margin-page);
+}
+
+@media (min-width: 1024px) {
+  .auth-pad {
+    padding-inline: 0;
+    padding-left: 64px;
+    padding-right: 32px;
+  }
+}
+
+/* 状态页：内容贴左半栏，不整页水平居中（7.3） */
+.status-pad {
+  padding-inline: var(--margin-page);
+}
+
+/* GALLERY 首图出血（EX-2）；图注回到内容左边距（4.7.4） */
+.bleed-left {
+  margin-inline: calc(var(--margin-page) * -1);
+}
+
+@media (min-width: 1024px) {
+  .bleed-left {
+    margin-right: 0;
+  }
+}
+
+.bleed-caption {
+  padding-inline: var(--margin-page);
+}
+
+@media (min-width: 1024px) {
+  .bleed-caption {
+    padding-right: 0;
+  }
+}
+
+/* 画廊缩略图 hover：只做 opacity 0.92 → 1（6.4） */
+.gallery-item {
+  opacity: 0.92;
+  transition: opacity var(--dur-hover) var(--ease-standard);
+}
+
+.gallery-item:hover,
+.gallery-item:focus-visible {
+  opacity: 1;
+}
+
+/* 灯箱在 ink 底上使用 paper 焦点环，保证 ≥3:1（16.5） */
+.lightbox :focus-visible {
+  outline-color: var(--color-paper);
+}
+
+/* 灯箱切图：新图 200ms 淡入，旧图同时移除（15.6） */
+.lightbox-image {
+  animation: lightbox-fade var(--dur-hover) var(--ease-standard) both;
+}
+
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 行式列表 hover（4.7.5） */
+.row-link {
+  transition: background-color var(--dur-hover) var(--ease-standard);
+}
+
+.row-link:hover {
+  background-color: var(--color-paper-alt);
+}
+
+.row-link:hover .row-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* 图片占位板：真实影像归档前的纸面块，不伪造照片（4.5.2 / 6.1） */
+.archive-plate {
+  position: relative;
+  background-color: var(--color-paper-alt);
+  border: 1px solid var(--color-rule);
+}
+
+.plate-mark {
+  position: absolute;
+  inset-inline-start: 12px;
+  inset-block-end: 12px;
+  color: var(--color-ink-muted);
+}
+
+/* 移动端全屏菜单进场：逐项错峰，≤6 项，单次间隔 60ms（15.1） */
+.mobile-nav-item {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: mobile-nav-enter var(--dur-enter) var(--ease-standard) forwards;
+}
+
+@keyframes mobile-nav-enter {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-item {
+    animation-delay: 0ms !important;
+  }
+}
+
+/* 跳到主要内容（16.4） */
+.skip-link {
+  position: fixed;
+  inset-inline-start: var(--margin-page);
+  top: -64px;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: 16px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  transition: top var(--dur-state) var(--ease-standard);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* 动效归零（15.4） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    transition-property:
+      opacity, color, background-color, border-color, outline-color !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal,
+  [data-motion] {
+    transform: none !important;
+  }
+}
+
+/* 高对比偏好（16.4） */
+@media (prefers-contrast: more) {
+  :root {
+    --color-rule: var(--color-rule-strong);
+    --color-ink-muted: var(--color-ink);
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    border-width: 1.5px;
+  }
+}
+
+/* 强制颜色模式（16.4） */
+@media (forced-colors: active) {
+  .archive-plate {
+    border: 1px solid CanvasText;
+  }
+
+  .skip-link {
+    border: 1px solid CanvasText;
+  }
+}
