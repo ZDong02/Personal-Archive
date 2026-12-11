@@ -28,6 +28,7 @@
 - Custom Access Token Hook 已启用；四个测试账户的 JWT claims 正确（OWNER/ACTIVE/PENDING/SUSPENDED）。
 - `npm run test:rls`：12/12 通过。第 7/8 条按「服务角色读取落库结果」验证提权未生效；第 9 条使用 Admin API 创建用户（与注册 action 同一路径）验证 `handle_new_user` 忽略 `role=OWNER`；`beforeAll` 用服务角色重置四个测试账户并只清理 `rls-%` slug 的文章（不触碰站长内容），`afterAll` 自动清理测试文章与账户。
 - 注册与人工流程已验证：注册 action 改用 Admin API 创建已确认账户并自动登录到 `/pending`（不发送邮件）→ OWNER 在 `/admin/users` 批准 → 重新登录进入首页 → GALLERY 灯箱打开/关闭 → 页头 `SIGN OUT` 退出；重复注册提示「该邮箱已注册」。期间修复了 Server Action 首次跳转不经 proxy 导致 PENDING 用户短暂看到首页的问题（D-015）。
+- 项目级邮箱确认已关闭：通过 CLI 最小配置 `config push` 设置 `auth.email.enable_confirmations=false`；`/auth/v1/settings` 返回 `mailer_autoconfirm: true`，公共 signUp 直接返回 session 且不发邮件。完整 `config.jsonc` 不直接推送，避免覆盖 Site URL 等无关设置。
 - 私有媒体：ACTIVE 请求 `/media/<id>?variant=480&format=avif` 返回 200 `image/avif`（23,688 bytes）且 ETag/304 生效；匿名返回 302 到 `/login`；PENDING 返回 404；测试对象已清理。
 - 后台：OWNER 访问 `/admin` 返回 200；用户批准、设置保存、文章创建/编辑/删除、媒体上传全部验证，审计日志均落库。媒体上传生成 480/960/1440 变体（7 个对象），`/media` 返回 200；期间修复了上传成功 `redirect()` 被 catch 误报为 `NEXT_REDIRECT` 的 bug。
 - 整库恢复：完整 dump 恢复到同一 Supabase 实例的独立数据库 `restore_full`；public/auth/storage 数据全部一致（含 4 auth.users、2 桶、1 对象）。平台内部 `vault.secrets` 因权限跳过，`realtime` 函数属性做了移除；详见 `docs/restore-test.md` 与 D-016。

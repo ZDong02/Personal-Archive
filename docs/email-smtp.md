@@ -1,15 +1,23 @@
 # 邮件发送与 SMTP
 
-> 状态：注册已取消邮箱验证（D-017），**注册不发送任何邮件**；SMTP 仅用于找回密码与邮箱变更。
+> 状态：项目级邮箱确认已关闭（`mailer_autoconfirm: true`），注册**不发送任何邮件**；SMTP 仅用于找回密码与邮箱变更。
 > 当前未配置 SMTP，自助找回密码不可用。
 
 ## 当前策略
 
-- **注册**：服务端调用 Admin API `createUser({ email_confirm: true })`，创建即确认，随后自动登录到 `/pending`。
+- **项目设置**：`auth.email.enable_confirmations = false`（`/auth/v1/settings` 为 `mailer_autoconfirm: true`），公共 signUp 也直接返回 session、不发邮件。
+- **注册**：应用仍调用 Admin API `createUser({ email_confirm: true })`，创建即确认并自动登录到 `/pending`；两条路径都不依赖邮件。
 - **审核**：OWNER 在 `/admin/users` 批准后才可阅读内容；人工审核是唯一门槛。
 - **找回密码 / 邮箱变更**：仍使用 Supabase Auth 邮件。未配置 SMTP 时该功能不可用。
 - 如果不需要自助找回密码，可以不配置 SMTP；站长可在 Supabase Dashboard → Authentication → Users
   中手动处理账户，或后续增加后台重置密码功能。
+
+## CLI 配置注意
+
+项目已通过 `supabase link --project-ref iajphxoezjqaeqvxjqdb` 链接。需要定向修改 Auth 设置时：
+
+- 用**最小配置**（只声明目标字段）执行 `npx supabase config diff --remote=<ref>` 预览，再 `config push --remote=<ref> --yes`。
+- 不要直接用完整的 `supabase/config.jsonc` 推送：它包含本地默认的 `site_url`、OTP 长度、MFA、pooler 等值，会改动远端无关设置。
 
 ## 配置 SMTP（仅密码重置需要）
 

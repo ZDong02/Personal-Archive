@@ -63,7 +63,7 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 - 认证页与 `proxy.ts` 门禁；未配置 Supabase 时表单显示明确配置错误，不伪造登录。
 - 后台框架与八个模块；未配置 Supabase 时以空态呈现，写操作服务端校验 OWNER。
 - 真实 Supabase 接入（ap-northeast-2，Session Pooler）：6 个迁移、OWNER、PENDING / ACTIVE / SUSPENDED 测试账户、私有桶策略；`npm run test:rls` 12/12。
-- 注册改为账号密码直接创建：服务端 Admin API 创建已确认账户并自动登录到 `/pending`，不发送验证邮件；OWNER 审核仍是门槛。
+- 注册改为账号密码直接创建：项目级邮箱确认已关闭（`mailer_autoconfirm: true`），服务端 Admin API 创建已确认账户并自动登录到 `/pending`，不发送验证邮件；OWNER 审核仍是门槛。
 - 登录 → 待审核拦截 → OWNER 批准 → 重登 → 浏览 → 灯箱 → 退出全流程已验证。
 - `/media/[id]`：ACTIVE 200（AVIF + ETag/304）、匿名 302、PENDING 404；会话/claims、variant/format 白名单、私有桶流转发均验证。
 - 备份脚本已验证（加密上传 + sha256）；`public` schema 恢复演练见 `docs/restore-test.md`。

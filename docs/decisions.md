@@ -101,3 +101,6 @@ D-004 记录的 6 文件冲突已解决，16.1 的两条硬约束现在同时满
 - 找回密码 / 邮箱变更仍依赖 Supabase Auth 邮件；未配置 SMTP 时自助重置不可用。
 - RLS 测试第 9 条与注册 action 使用同一 Admin API 路径，验证 `handle_new_user` 忽略 `role=OWNER`。
 - `supabase/config.jsonc` 仍保留 `enable_confirmations: false`，作为未来使用公共 signUp 时的配置；当前应用不依赖它。
+
+补充（同日）：通过 Supabase CLI 登录并 `link` 后，使用**最小配置**（只声明 `auth.email.enable_confirmations=false`）执行 `config push`，项目级邮箱确认已关闭；`/auth/v1/settings` 返回 `mailer_autoconfirm: true`，公共 signUp 直接返回 session 且不发邮件。
+注意：不要用完整的 `supabase/config.jsonc` 直接 `config push`——它声明了本地默认的 site_url、OTP 长度、MFA、pooler 等值，会覆盖远端无关设置；定向变更应使用最小配置或 Dashboard。
