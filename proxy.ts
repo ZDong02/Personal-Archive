@@ -5,6 +5,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 /**
  * proxy.ts（10.4）：只做三件事 —— 刷新会话 cookie、拦截未认证访问、按账户状态重定向。
  * 数据级权限由 RLS 与数据访问层负责，proxy 不是唯一防线。
+ * `/media/[id]` 不经过 proxy：该路由自行校验会话、claims 与参数顺序（非法参数返回 400）。
  * 未配置 Supabase 时放行（Phase 3 开发降级；部署前必须配置，见 README）。
  */
 
@@ -82,6 +83,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|.*\\.(?:svg|png|jpg|jpeg|webp|avif|woff2|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|media/|.*\\.(?:svg|png|jpg|jpeg|webp|avif|woff2|ico)$).*)",
   ],
 };

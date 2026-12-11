@@ -7,7 +7,7 @@
  * 未配置时整组跳过，并在控制台明确说明，避免把“未运行”误报为“通过”。
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const url = process.env.SUPABASE_TEST_URL;
 const anonKey = process.env.SUPABASE_TEST_ANON_KEY;
@@ -42,6 +42,8 @@ suite("RLS（12.5）", () => {
   let active: SupabaseClient;
   let owner: SupabaseClient;
   let draftArticleId: string;
+  let publishedArticleId: string | undefined;
+  let signupUserId: string | undefined;
 
   beforeAll(async () => {
     anon = createClient(url!, anonKey!, {
@@ -71,6 +73,21 @@ suite("RLS（12.5）", () => {
       .single();
     if (error) throw error;
     draftArticleId = data.id as string;
+  });
+
+  afterAll(async () => {
+    const admin = createClient(url!, serviceKey!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const articleIds = [draftArticleId, publishedArticleId].filter(
+      (value): value is string => Boolean(value),
+    );
+    if (articleIds.length > 0) {
+      await admin.from("articles").delete().in("id", articleIds);
+    }
+    if (signupUserId) {
+      await admin.auth.admin.deleteUser(signupUserId);
+    }
   });
 
   it("1. anon 读 articles 得到 0 行", async () => {
@@ -106,6 +123,7 @@ suite("RLS（12.5）", () => {
       .select("id")
       .single();
     expect(error).toBeNull();
+    publishedArticleId = published!.id as string;
     const { data } = await active.from("articles").select("id").eq("id", published!.id);
     expect(data?.length).toBe(1);
   });
@@ -117,37 +135,50 @@ suite("RLS（12.5）", () => {
 
   it("7. ACTIVE 把自身 role 改为 OWNER 被拒绝", async () => {
     const { data: user } = await active.auth.getUser();
-    const { error } = await active
+    await active.from("profiles").update({ role: "OWNER" }).eq("id", user.user!.id);
+    // RLS 会把无权行过滤为 0 行更新且不报错；以服务角色读取落库结果为准。
+    const service = createClient(url!, serviceKey!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data: profile } = await service
       .from("profiles")
-      .update({ role: "OWNER" })
-      .eq("id", user.user!.id);
-    expect(error).not.toBeNull();
+      .select("role")
+      .eq("id", user.user!.id)
+      .single();
+    expect(profile?.role).toBe("MEMBER");
   });
 
   it("8. ACTIVE 把自身 status 改为 SUSPENDED 被拒绝", async () => {
     const { data: user } = await active.auth.getUser();
-    const { error } = await active
-      .from("profiles")
-      .update({ status: "SUSPENDED" })
-      .eq("id", user.user!.id);
-    expect(error).not.toBeNull();
-  });
-
-  it("9. 注册接口传 role=OWNER 仍落库为 MEMBER", async () => {
-    const email = `rls-signup-${Date.now()}@example.test`;
-    const client = createClient(url!, anonKey!, {
+    await active.from("profiles").update({ status: "SUSPENDED" }).eq("id", user.user!.id);
+    const service = createClient(url!, serviceKey!, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const { data, error } = await client.auth.signUp({
-      email,
-      password: "correct-horse-battery-staple",
-      options: { data: { role: "OWNER", username: `signup${Date.now()}` } },
-    });
-    expect(error).toBeNull();
-    if (!data.user) return;
+    const { data: profile } = await service
+      .from("profiles")
+      .select("role,status")
+      .eq("id", user.user!.id)
+      .single();
+    expect(profile?.role).toBe("MEMBER");
+    expect(profile?.status).toBe("ACTIVE");
+  });
+
+  it("9. 创建用户时传 role=OWNER 仍落库为 MEMBER", async () => {
+    // 公共 signUp 会触发确认邮件并受 Supabase 邮件限流影响；
+    // 这里用 Admin API 创建（email_confirm: true），同样经过 handle_new_user 触发器。
+    const email = `rls-signup-${Date.now()}@example.com`;
     const admin = createClient(url!, serviceKey!, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+    const { data, error } = await admin.auth.admin.createUser({
+      email,
+      password: "rls-signup-password-2026",
+      email_confirm: true,
+      user_metadata: { role: "OWNER", username: `signup${Date.now()}` },
+    });
+    expect(error).toBeNull();
+    if (!data.user) return;
+    signupUserId = data.user.id;
     const { data: profile } = await admin
       .from("profiles")
       .select("role,status")

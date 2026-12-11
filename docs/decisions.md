@@ -75,3 +75,12 @@ D-004 记录的 6 文件冲突已解决，16.1 的两条硬约束现在同时满
 - `pg_dump --no-owner --no-privileges` 生成全库逻辑备份；`backup_runs` 新增 `meta jsonb` 保存 sha256（迁移 `20261211000600_backup_runs_meta.sql`）。
 - 只有一个 Supabase 项目，恢复演练不覆盖线上：将备份中的 `public` schema 恢复到本机独立 PostgreSQL 17 临时实例，`auth.users` 以 ID 存根满足外键；`auth` / `storage` / `realtime` 内部 schema 不在本次范围。完整项目恢复仍须在发布前用第二个项目演练。
 - 公共客户端 key 优先读取 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`，保留 `NEXT_PUBLIC_SUPABASE_ANON_KEY` 兼容旧项目。
+
+## D-015 登录状态直达、前台退出入口与媒体路由边界（2026-12-11）
+
+真实环境验证发现并修复三处边界：
+
+- Server Action 的 `redirect` 首次跳转不经过 proxy 的 cookie 刷新，PENDING 用户登录后会短暂看到首页。`signInAction` 登录后读取 `getClaims()`，按 `app_status` 直接重定向到 `/pending` / `/rejected` / `/suspended`；proxy 仍是后续导航的兜底。
+- 前台页头对已登录用户仍显示 SIGN IN，MEMBER 无退出入口。页头改为浏览器端读取 claims：已登录显示 SIGN OUT（OWNER 另有 ADMIN），移动菜单同步；未配置 Supabase 时保持 SIGN IN，不改变现有静态渲染。
+- `/media/[id]` 从 proxy matcher 排除：该路由自行校验会话、claims 与参数顺序，匿名由路由返回 302，非法 variant 返回 400；避免 proxy 抢先重定向导致测试与 API 语义不一致。
+- `visual-check` 在存在 OWNER 凭据时先登录并复用 storageState，确保接入 Supabase 后仍检查真实首页；`npm run test:rls` 运行器与用例 `afterAll` 负责真实环境验证及数据清理。

@@ -18,13 +18,14 @@ C2 由 Lighthouse CLS = 0 覆盖首屏；逐屏滚动仍待人工复核。C8 由
 
 - C1：320 / 375 / 768 / 1024 / 1440 / 1920 六档均满足 `scrollWidth <= innerWidth`。
 - C2：Lighthouse mobile / desktop CLS = 0。
-- C3：Computed `font-family` 为西文在前、中文分片在后；`document.fonts` 中 `notoSansSc0–3` 均为 loaded。笔画截图的肉眼核对待补。
+- C3：Computed `font-family` 为西文在前、中文分片在后；接入 Supabase 后首屏只加载 `notoSansSc0`（D-013：2 西文 + 1 黑体片 = 3 个字体文件），其余分片按 `unicode-range` 按需加载。笔画截图的肉眼核对待补。
 - C4：9 个颜色 token 的对比度按 WCAG 2.2 公式复算，与 4.2 表一致。
 - C5：Playwright 在 1440 档连按 24 次 Tab，全部可聚焦元素 outlineStyle 非 none、outlineWidth 非 0；移动菜单 Esc 关闭。
 - C7：`npm run check` 的 F4 规则 0 命中；DevTools 逐项读数待补。
 - C8：reduced-motion 环境下 `transition-duration: 0.12s`、property 仅颜色/透明度，位移元素 0。
 - C10：F5 规则 0 命中。
 - C12：`.prose-editorial` 与 `.measure` 均使用 `--measure: 34em`；18px 正文计算宽度上限 612px。
+- 2026-12-11 复测：`visual-check` 在存在 OWNER 凭据时先登录并复用 storageState，检查真实首页；320–1920 六档无溢出、首屏字体请求 3 个（≤4）、24 次 Tab 焦点环通过、移动菜单 Esc 关闭、reduced-motion 位移 0。
 
 ### 截图
 

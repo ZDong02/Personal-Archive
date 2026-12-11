@@ -35,6 +35,12 @@ function safeNext(value: FormDataEntryValue | null): string {
   return value.startsWith("/") && !value.startsWith("//") ? value : "/";
 }
 
+const STATUS_PATHS: Record<string, string> = {
+  PENDING: "/pending",
+  REJECTED: "/rejected",
+  SUSPENDED: "/suspended",
+};
+
 function fieldErrorsFrom(error: z.ZodError): AuthState["fieldErrors"] {
   const result: NonNullable<AuthState["fieldErrors"]> = {};
   for (const issue of error.issues) {
@@ -73,7 +79,11 @@ export async function signInAction(_prev: AuthState, formData: FormData): Promis
     };
   }
 
-  redirect(safeNext(formData.get("next")));
+  // Server Action 的 redirect 首次跳转不经过 proxy 的 cookie 刷新，必须在 action 内按状态直达，
+  // 否则 PENDING/REJECTED/SUSPENDED 用户会短暂看到首页。
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const status = (claimsData?.claims as { app_status?: string } | undefined)?.app_status;
+  redirect((status && STATUS_PATHS[status]) || safeNext(formData.get("next")));
 }
 
 export async function signUpAction(_prev: AuthState, formData: FormData): Promise<AuthState> {

@@ -10,6 +10,18 @@ const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3001";
 const OUT = "docs/screenshots";
 mkdirSync(OUT, { recursive: true });
 
+// 站点在接入 Supabase 后全站需登录；有 OWNER 凭据时先登录并复用 storageState。
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // 未配置 Supabase 时按公开页面检查。
+}
+const ownerEmail = process.env.INIT_OWNER_EMAIL;
+const ownerPassword = process.env.INIT_OWNER_PASSWORD;
+const authConfigured = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL && ownerEmail && ownerPassword,
+);
+
 const targets = [
   { name: "320", width: 320, height: 640, full: false },
   { name: "375", width: 375, height: 812, full: true },
@@ -21,11 +33,27 @@ const targets = [
 
 const browser = await chromium.launch();
 let failures = 0;
+let storageState;
+
+if (authConfigured) {
+  const authContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+  const authPage = await authContext.newPage();
+  await authPage.goto(`${BASE}/login`, { waitUntil: "load" });
+  await authPage.fill("input[name=email]", ownerEmail);
+  await authPage.fill("input[name=password]", ownerPassword);
+  await authPage.click("button[type=submit]");
+  await authPage.waitForURL(`${BASE}/`, { timeout: 30000 });
+  storageState = await authContext.storageState();
+  await authContext.close();
+}
 
 for (const target of targets) {
   const context = await browser.newContext({
     viewport: { width: target.width, height: target.height },
     deviceScaleFactor: 1,
+    storageState,
   });
   const page = await context.newPage();
   const errors = [];
@@ -125,6 +153,7 @@ for (const target of targets) {
 const reduced = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   reducedMotion: "reduce",
+  storageState,
 });
 const reducedPage = await reduced.newPage();
 await reducedPage.goto(BASE, { waitUntil: "load" });

@@ -26,6 +26,7 @@ npm run build          # 生产构建（含类型检查）
 npm run lint           # ESLint
 npm run typecheck      # tsc --noEmit
 npm test               # 字体、文案约束与 RLS 用例（RLS 需测试项目环境变量）
+npm run test:rls       # 真实 Supabase 的 12 条 RLS（需 .env.test.local 与运行中的站点）
 npm run check          # F4 字面量 + F5 反 AI-slop 扫描
 npm run visual:check   # Playwright 六档断点、焦点、移动菜单与 reduced-motion
 npm run fonts:build    # 重新生成中文字体子集
@@ -53,7 +54,7 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 
 ## 当前状态
 
-六个阶段的代码已建立，构建与静态检查通过。真实 Supabase 项目已接入：6 个迁移已应用、OWNER 与 RLS 测试账户已创建、数据库备份与 `public` schema 恢复演练已验证。Custom Access Token Hook 尚待启用，因此以下内容**仍未经过真实环境验证**：RLS 12 条用例、注册/审核/登录/退出全流程、私有媒体读取、后台写操作。不得将本地静态页面验证视为安全验收。
+六个阶段的代码已建立，构建与静态检查通过。真实 Supabase 项目已接入并完成核心验证：6 个迁移、OWNER 与测试账户、RLS 12/12、登录/审核/退出、私有媒体路由、加密备份与 `public` schema 恢复演练均通过。仍需完成：真实邮件发送/验证（自定义 SMTP）、后台内容/媒体/设置写操作、第二个 Supabase 项目的完整恢复、站长照片替换。不得把测试项目的验证直接视为生产安全验收。
 
 ### 已完成并可本地验证
 
@@ -61,8 +62,9 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 - 前台六栏目、详情/列表、灯箱、筛选与搜索（fixtures 驱动）。
 - 认证页与 `proxy.ts` 门禁；未配置 Supabase 时表单显示明确配置错误，不伪造登录。
 - 后台框架与八个模块；未配置 Supabase 时以空态呈现，写操作服务端校验 OWNER。
-- 真实 Supabase 接入（ap-northeast-2，Session Pooler）：6 个迁移、OWNER、PENDING / ACTIVE / SUSPENDED 测试账户、私有桶策略。
-- `/media/[id]`：会话/claims 校验、variant/format 白名单、ETag、私有桶流转发。
+- 真实 Supabase 接入（ap-northeast-2，Session Pooler）：6 个迁移、OWNER、PENDING / ACTIVE / SUSPENDED 测试账户、私有桶策略；`npm run test:rls` 12/12。
+- 登录 → 待审核拦截 → OWNER 批准 → 重登 → 浏览 → 灯箱 → 退出全流程已验证（邮件投递待自定义 SMTP）。
+- `/media/[id]`：ACTIVE 200（AVIF + ETag/304）、匿名 302、PENDING 404；会话/claims、variant/format 白名单、私有桶流转发均验证。
 - 备份脚本已验证（加密上传 + sha256）；`public` schema 恢复演练见 `docs/restore-test.md`。
 - Lighthouse：desktop 100/100；mobile Performance 93、Accessibility 100（字体分片改造前测值；D-013 后首屏字体文件 6 → 3）。
 - Playwright 视觉检查：320–1920 无横向溢出、首屏字体请求 ≤4、焦点环可见、移动菜单 Esc 关闭、reduced-motion 位移归零。
@@ -70,9 +72,9 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 ### 上线前必须完成
 
 1. 配置 Vercel 环境变量（见 `.env.example`）；本地 `.env.local` 与 Supabase 迁移已完成。
-2. 在 Supabase Dashboard 启用 Custom Access Token Hook 指向 `public.custom_access_token_hook`（当前待办）。
+2. Custom Access Token Hook 已在测试项目启用指向 `public.custom_access_token_hook`；生产项目部署时需再次配置。
 3. OWNER 已创建；确认部署环境不保留 `INIT_OWNER_*`。
-4. 启用 Hook 后用真实测试账户跑 `tests/rls.spec.ts` 的 12 条用例，并手动走通注册 → 验证 → 审核 → 登录 → 浏览 → 灯箱 → 退出。
+4. 已用真实测试账户跑通 12 条 RLS 与「审核 → 登录 → 浏览 → 灯箱 → 退出」；注册邮件的真实投递仍需自定义 SMTP 后验证。
 5. 替换演示照片为站长本人素材，登记 `docs/assets-license.md`。
 6. 备份与 `public` schema 恢复已完成；发布前用第二个 Supabase 项目做一次完整项目恢复。
 

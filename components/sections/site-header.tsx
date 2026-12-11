@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { signOutAction } from "@/lib/auth/actions";
+import { createBrowserSupabase } from "@/lib/supabase/client";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import { cn } from "@/lib/utils/cn";
 
 const NAV_ITEMS = [
@@ -23,6 +26,8 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -30,6 +35,33 @@ export function SiteHeader() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!getSupabaseConfig()) return;
+    const supabase = createBrowserSupabase();
+    let alive = true;
+
+    const apply = (claims: Record<string, unknown> | undefined) => {
+      if (!alive) return;
+      setSignedIn(Boolean(claims));
+      setIsOwner(claims?.user_role === "OWNER");
+    };
+
+    const refresh = async () => {
+      const { data } = await supabase.auth.getClaims();
+      apply(data?.claims as Record<string, unknown> | undefined);
+    };
+
+    void refresh();
+    const { data: listener } = supabase.auth.onAuthStateChange(() => {
+      void refresh();
+    });
+
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -83,12 +115,33 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-6">
-          <Link
-            href="/login"
-            className="hidden text-label uppercase text-ink-muted transition-colors hover:text-ink lg:block"
-          >
-            SIGN IN
-          </Link>
+          {signedIn ? (
+            <>
+              {isOwner ? (
+                <Link
+                  href="/admin"
+                  className="hidden text-label uppercase text-ink-muted transition-colors hover:text-ink lg:block"
+                >
+                  ADMIN
+                </Link>
+              ) : null}
+              <form action={signOutAction} className="hidden lg:block">
+                <button
+                  type="submit"
+                  className="min-h-11 text-label uppercase text-ink-muted transition-colors hover:text-ink"
+                >
+                  SIGN OUT
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden text-label uppercase text-ink-muted transition-colors hover:text-ink lg:block"
+            >
+              SIGN IN
+            </Link>
+          )}
           <button
             type="button"
             aria-haspopup="dialog"
@@ -145,13 +198,35 @@ export function SiteHeader() {
           </nav>
 
           <div className="mt-auto border-t border-rule pt-6">
-            <Link
-              href="/login"
-              onClick={() => setMenuOpen(false)}
-              className="text-label uppercase text-ink-muted"
-            >
-              SIGN IN
-            </Link>
+            {signedIn ? (
+              <div className="flex flex-col gap-4">
+                {isOwner ? (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="min-h-11 text-label uppercase text-ink-muted"
+                  >
+                    ADMIN
+                  </Link>
+                ) : null}
+                <form action={signOutAction}>
+                  <button
+                    type="submit"
+                    className="min-h-11 text-label uppercase text-ink-muted"
+                  >
+                    SIGN OUT
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMenuOpen(false)}
+                className="text-label uppercase text-ink-muted"
+              >
+                SIGN IN
+              </Link>
+            )}
           </div>
         </div>
       </dialog>

@@ -7,9 +7,10 @@
 | `npm run build` | ✓ 编译成功；前台 6 栏目 + 认证 7 页 + 后台 10 路由 + `/media/[id]` 全部存在；admin 与权限相关路由为动态渲染 |
 | `npm run lint` | ✓ 0 errors / 0 warnings |
 | `npm run typecheck` | ✓ 0 errors |
-| `npm test` | ✓ 13 passed；RLS 12 条用例因未提供 Supabase 测试项目环境变量而 skip（未误报通过） |
+| `npm test` | ✓ 13 passed；RLS 12 条用例需 `.env.test.local`，未配置时 skip（未误报通过） |
+| `npm run test:rls` | ✓ 12 passed（真实 Supabase；Hook 已启用；用例自动清理文章与注册测试账户） |
 | `npm run check` | ✓ F4/F5 clean: 0 hits |
-| `npm run visual:check` | ✓ 320/375/768/1024/1440/1920 六档无横向溢出；首屏字体请求 3 个（≤4）；1440 档 24 次 Tab 焦点环全部可见；移动菜单 Esc 关闭；reduced-motion 无位移 |
+| `npm run visual:check` | ✓ 已登录 OWNER 会话；六档无横向溢出；首屏字体请求 3 个（≤4）；1440 档 24 次 Tab 焦点环全部可见；移动菜单 Esc 关闭；reduced-motion 无位移 |
 | Lighthouse desktop | Performance 100 / Accessibility 100 / CLS 0 |
 | Lighthouse mobile | Performance 93 / Accessibility 100 / LCP 3.2s / CLS 0 / TBT 40ms |
 | 路由冒烟 | 26 个前台/认证/后台路由返回 200；未知日志 slug 返回 404；`robots.txt` 为 `User-agent: * / Disallow: /` |
@@ -24,7 +25,12 @@
 - `npm run backup:db` 成功：55,262 bytes，sha256 `3eedb05b…a4d193`，上传至 `backups/db/2026/`。
 - `npm run backup:media` 用临时对象验证：首次复制 1、二次复制 0、备份内容一致，随后清理；私有桶公开 URL 返回 400。
 - 恢复演练：将备份中的 `public` schema 恢复到本机独立 PostgreSQL 17.12，行数、RLS 与策略数量与源库一致；详见 `docs/restore-test.md`。
-- **待完成**：Dashboard 启用 Custom Access Token Hook 后运行 12 条 RLS 用例；认证全流程、媒体路由与后台写操作仍需真实会话验证。
+- Custom Access Token Hook 已启用；四个测试账户的 JWT claims 正确（OWNER/ACTIVE/PENDING/SUSPENDED）。
+- `npm run test:rls`：12/12 通过。第 7/8 条按「服务角色读取落库结果」验证提权未生效；第 9 条改用 Admin API 创建用户（公共 signUp 受 Supabase 内置邮件限流影响）；`afterAll` 自动清理测试文章与账户。
+- 人工流程已验证：新用户登录直达 `/pending` → OWNER 在 `/admin/users` 批准 → 重新登录进入首页 → GALLERY 灯箱打开/关闭 → 页头 `SIGN OUT` 退出。期间修复了 Server Action 首次跳转不经 proxy 导致 PENDING 用户短暂看到首页的问题（D-015）。
+- 私有媒体：ACTIVE 请求 `/media/<id>?variant=480&format=avif` 返回 200 `image/avif`（23,688 bytes）且 ETag/304 生效；匿名返回 302 到 `/login`；PENDING 返回 404；测试对象已清理。
+- 后台：OWNER 访问 `/admin` 返回 200；用户批准写操作与审计落库成功。
+- **未完成**：Supabase 内置邮件的真实发送/验证（当前受邮件限流，需自定义 SMTP 后验证）；后台内容/媒体/设置写操作；用第二个 Supabase 项目做完整项目恢复。
 
 ## Phase 1 — 工程基线与设计系统
 
@@ -41,7 +47,7 @@
 
 交付：`app/(auth)/**` 七页、`lib/supabase/{client,server,admin}.ts`、`lib/auth/{session,actions}.ts`、`proxy.ts`、`app/auth/callback/route.ts`。
 实现：邮箱+≥12位密码；注册写入 MEMBER/PENDING；邮箱验证由 `auth.users.email_confirmed_at` 判定；登录/注册/找回/重置表单含字段级错误、8 秒慢网络提示、无 spinner；状态页三页不显示导航与内容预览。
-未验证：真实邮件发送、回调跳转、会话刷新与状态重定向——需要 Supabase 项目。
+已验证：会话刷新与状态重定向（登录 action 按 claims 直达状态页）；未验证：真实邮件发送与回调跳转（需自定义 SMTP）。
 
 ## Phase 4 — 数据库与安全
 
@@ -53,7 +59,7 @@
 
 交付：`app/(admin)/admin/**` 十个路由、`components/admin/*`、AdminInput / Textarea / ConfirmSubmit。
 实现：DASHBOARD 六值数据条；用户审核/拒绝/暂停/恢复（服务端二次校验 + Admin API ban_duration + 审计）；内容列表与 Markdown 编辑器（删除需输入标题确认）；媒体紧凑网格与上传预处理（四档 AVIF/WebP、EXIF 剥离）；收藏与花园只读列表；站点设置；安全与备份状态五组只读列表。
-未验证：真实 Supabase 会话下的写操作、RLS 与审计落库。
+已验证：真实会话下的用户批准写操作与审计落库；未验证：内容/媒体/设置模块的写操作。
 
 ## Phase 6 — 备份与部署
 
@@ -62,6 +68,6 @@
 
 ## 已知风险（≤3 条）
 
-1. **真实 Supabase 已接入，但 Custom Access Token Hook 尚未启用**：RLS 12 条用例、认证全流程、私有媒体读取与后台写操作仍待验证。启用 Hook 前不得视为安全验收。
+1. **真实 Supabase 核心流程已通过，但仍有未验证项**：真实邮件发送/验证（需自定义 SMTP）、后台内容/媒体/设置写操作、完整项目恢复。不得把本次测试项目的验证直接视为生产安全验收。
 2. **演示影像与完整恢复演练**：照片不是站长本人素材；本次恢复演练仅覆盖 `public` schema，完整 Supabase 项目恢复仍须在发布前用第二个项目演练。
 3. ~~**首屏字体文件数仍为 6**~~ **已解决（D-013，2026-12-11）**：第 0 片改为 HOME 首屏用字，首屏实测 3 个字体文件（2 西文 + 1 黑体片），单片最大 84,112 字节；`npm run visual:check` 已加 ≤4 断言。

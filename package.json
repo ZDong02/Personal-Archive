@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:rls": "node scripts/run-rls-tests.mjs",
     "fonts:build": "tsx scripts/build-font-subset.ts",
     "media:process": "tsx scripts/process-media.ts",
     "owner:init": "tsx scripts/init-owner.ts",
