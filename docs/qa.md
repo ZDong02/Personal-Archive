@@ -16,6 +16,16 @@
 
 字体分片改造（D-013）后未重跑 Lighthouse；该改造只减少首屏字体请求与字节（6 → 3 个文件），不增加资源，上述 Lighthouse 数值仍是保守基线。
 
+## 真实 Supabase 环境接入（2026-12-11）
+
+- 项目 `iajphxoezjqaeqvxjqdb`（AWS ap-northeast-2）；直连仅 IPv6 且本机不可达，使用 Session Pooler `aws-0-ap-northeast-2.pooler.supabase.com:5432`。
+- 6 个迁移全部应用成功；16 张业务表、2 个私有桶、58 条策略就绪。
+- OWNER `owner@example.com` 创建成功；PENDING / ACTIVE / SUSPENDED 三个 RLS 测试账户创建并验证可登录。
+- `npm run backup:db` 成功：55,262 bytes，sha256 `3eedb05b…a4d193`，上传至 `backups/db/2026/`。
+- `npm run backup:media` 用临时对象验证：首次复制 1、二次复制 0、备份内容一致，随后清理；私有桶公开 URL 返回 400。
+- 恢复演练：将备份中的 `public` schema 恢复到本机独立 PostgreSQL 17.12，行数、RLS 与策略数量与源库一致；详见 `docs/restore-test.md`。
+- **待完成**：Dashboard 启用 Custom Access Token Hook 后运行 12 条 RLS 用例；认证全流程、媒体路由与后台写操作仍需真实会话验证。
+
 ## Phase 1 — 工程基线与设计系统
 
 交付：`design/tokens.css`、`app/globals.css`、`lib/fonts.ts`、14 个 primitives、HOME 六区块、自托管字体与授权、`docs/ia.md` 初版。
@@ -35,7 +45,7 @@
 
 ## Phase 4 — 数据库与安全
 
-交付：5 个迁移文件（表结构/索引/触发器、业务表 RLS、Auth Hook、Storage、种子）、`/media/[id]`、`scripts/init-owner.ts`、`tests/rls.spec.ts`。
+交付：6 个迁移文件（表结构/索引/触发器、业务表 RLS、Auth Hook、Storage、种子、`backup_runs.meta`）、`/media/[id]`、`scripts/init-owner.ts`、`tests/rls.spec.ts`。
 实现要点：JWT claims `user_role` / `app_status` 不覆盖 PostgREST 的 `role`；策略不查 profiles 表避免递归；写操作仅 OWNER；私有桶不经签名 URL；媒体路由校验 id/variant/format 并支持 ETag。
 未验证：12 条 RLS 用例需要 4 个真实测试账户与测试项目；当前 skip 并在输出中明确说明。
 
@@ -52,6 +62,6 @@
 
 ## 已知风险（≤3 条）
 
-1. **真实 Supabase 未配置**：认证、RLS、媒体访问、后台写操作、备份均未在真实环境验证。这是上线前第一优先级。
-2. **演示影像与未执行恢复演练**：照片不是站长本人素材；备份脚本未做一次真实恢复。两者都必须在发布前完成。
+1. **真实 Supabase 已接入，但 Custom Access Token Hook 尚未启用**：RLS 12 条用例、认证全流程、私有媒体读取与后台写操作仍待验证。启用 Hook 前不得视为安全验收。
+2. **演示影像与完整恢复演练**：照片不是站长本人素材；本次恢复演练仅覆盖 `public` schema，完整 Supabase 项目恢复仍须在发布前用第二个项目演练。
 3. ~~**首屏字体文件数仍为 6**~~ **已解决（D-013，2026-12-11）**：第 0 片改为 HOME 首屏用字，首屏实测 3 个字体文件（2 西文 + 1 黑体片），单片最大 84,112 字节；`npm run visual:check` 已加 ≤4 断言。

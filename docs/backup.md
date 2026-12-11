@@ -10,8 +10,14 @@
 |---|---|---|---|
 | Supabase 套餐 | 待填写 | — | 部署时确认 |
 | PITR | 待填写 | — | 若可用，保留逻辑备份作为独立副本 |
-| `pg_dump` 连接 | 待填写 | — | 需要直连 DATABASE_URL |
-| 私有备份桶 `backups` | 已迁移创建 | — | `supabase/migrations/20261211000400_storage.sql` |
+| `pg_dump` 连接 | 已验证 | 2026-12-11 | 直连仅 IPv6 且本机不可达；改用 Session Pooler `aws-0-ap-northeast-2.pooler.supabase.com:5432` |
+| 私有备份桶 `backups` | 已验证 | 2026-12-11 | 备份对象已加密上传，sha256 记录在 `backup_runs.meta` |
+
+连接与快照说明：
+
+- 事务池化（端口 6543）不支持 `pg_dump`；必须使用直连或 Session Pooler（端口 5432）。
+- `backup_runs.meta` 保存 sha256 校验和（迁移 `20261211000600_backup_runs_meta.sql`）。
+- 备份文件生成时本次 `backup_runs` 行尚为 `running`，该行会以 `running` 状态进入 dump；上传完成后才更新为 `success`。这是备份快照语义，不是数据损坏。
 
 ## 2. 每日数据库备份
 
@@ -59,3 +65,5 @@ npm run backup:media
 7. 在 `docs/restore-test.md` 记录日期、对象路径、校验结果、耗时与责任人。
 
 每月一次真实恢复测试。未完成演练前，不得声称备份可恢复。
+
+> 2026-12-11 首次恢复演练因只有一个 Supabase 项目，改用本机独立 PostgreSQL 恢复 `public` schema（详见 `docs/restore-test.md`）；完整项目恢复仍按上述步骤在第二个 Supabase 项目执行。

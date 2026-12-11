@@ -68,3 +68,10 @@ D-004 记录的 6 文件冲突已解决，16.1 的两条硬约束现在同时满
 - 实测：黑体 0–3 片 64.0 / 32.0 / 39.0 / 43.0 KiB，宋体 82.1 / 42.0 / 49.7 / 54.9 KiB，全部 ≤120KB。HOME 实测下载 3 个字体文件（Inter、Source Serif 4、noto-sans-sc-0）；宋体中文字片在 HOME 没有中文 display 文案，因此不下载，上限 4 的余量保留给未来首屏增加中文标题。
 - 验证：`tests/fonts.test.ts` 新增「首屏用字全部命中第 0 片且各片区间不重叠」；`npm run visual:check` 新增首屏字体请求数 ≤4 的断言；渲染后的 HOME HTML 用字（274 个汉字 + 标点）与首屏字表逐字核对无缺失。
 - 维护：HOME 文案变更后重跑 `npm run fonts:build` 并同步 `lib/fonts.ts` 的 8 个 range 字面量；若首屏片超过 120KB，脚本会直接失败。
+
+## D-014 Supabase 连接与恢复演练方式（2026-12-11）
+
+- 直连 `db.<ref>.supabase.co` 只有 IPv6 记录，本机网络无 IPv6 路由；改用首尔区域 Session Pooler `aws-0-ap-northeast-2.pooler.supabase.com:5432` 作为 `BACKUP_DATABASE_URL`。事务池化（6543）不支持 `pg_dump`。
+- `pg_dump --no-owner --no-privileges` 生成全库逻辑备份；`backup_runs` 新增 `meta jsonb` 保存 sha256（迁移 `20261211000600_backup_runs_meta.sql`）。
+- 只有一个 Supabase 项目，恢复演练不覆盖线上：将备份中的 `public` schema 恢复到本机独立 PostgreSQL 17 临时实例，`auth.users` 以 ID 存根满足外键；`auth` / `storage` / `realtime` 内部 schema 不在本次范围。完整项目恢复仍须在发布前用第二个项目演练。
+- 公共客户端 key 优先读取 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`，保留 `NEXT_PUBLIC_SUPABASE_ANON_KEY` 兼容旧项目。
