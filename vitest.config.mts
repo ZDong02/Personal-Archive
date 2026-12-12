@@ -11,6 +11,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts", "tests/**/*.spec.ts"],
+    // RLS 用例依赖真实项目凭据，由 npm run test:rls 单独运行（缺配置即退出码 1，CI 必跑门槛）；
+    // npm test 只跑无外部依赖的单元测试。
+    include: ["tests/**/*.test.ts"],
   },
 });
