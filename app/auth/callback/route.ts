@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { isSafeNextPath } from "@/lib/auth/safe-next";
 
 type OtpType = "signup" | "invite" | "magiclink" | "recovery" | "email_change" | "email";
 
@@ -14,8 +15,7 @@ const OTP_TYPES = new Set<OtpType>([
 ]);
 
 function safeNext(value: string | null): string {
-  if (!value) return "/";
-  return value.startsWith("/") && !value.startsWith("//") ? value : "/";
+  return isSafeNextPath(value) ? value : "/";
 }
 
 /** 邮箱验证 / 密码重置回调：交换 code 或校验 token_hash，然后跳转。 */

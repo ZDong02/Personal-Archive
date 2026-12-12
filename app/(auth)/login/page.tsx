@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Label } from "@/components/primitives/label";
+import { isSafeNextPath } from "@/lib/auth/safe-next";
 
 export const metadata: Metadata = {
   title: "登录",
@@ -14,7 +15,7 @@ interface LoginPageProps {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const query = await searchParams;
   const nextValue = Array.isArray(query.next) ? query.next[0] : query.next;
-  const next = nextValue?.startsWith("/") && !nextValue.startsWith("//") ? nextValue : undefined;
+  const next = isSafeNextPath(nextValue) ? nextValue : undefined;
 
   return (
     <AuthShell>

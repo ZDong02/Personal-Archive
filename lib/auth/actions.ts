@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { isSafeNextPath } from "@/lib/auth/safe-next";
 
 export interface AuthState {
   error?: string;
@@ -32,8 +33,7 @@ const resetSchema = z.object({
 const CONFIG_ERROR = "尚未配置 Supabase：请在 .env.local 中填写项目地址与 anon key。";
 
 function safeNext(value: FormDataEntryValue | null): string {
-  if (typeof value !== "string") return "/";
-  return value.startsWith("/") && !value.startsWith("//") ? value : "/";
+  return isSafeNextPath(value) ? value : "/";
 }
 
 const STATUS_PATHS: Record<string, string> = {
