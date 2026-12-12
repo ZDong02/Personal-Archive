@@ -47,13 +47,31 @@ export async function saveArticleAction(formData: FormData): Promise<void> {
 
   const admin = createAdminSupabase();
   const now = new Date().toISOString();
+
+  // published_at 只在首次发布（新建即发布或 draft→published）时取 now；
+  // 已发布文章的后续编辑保留原值，改一个字不会把老文章的发布时间刷成今天。
+  let publishedAt: string | null = null;
+  if (parsed.data.status === "published") {
+    if (articleId) {
+      const { data: previous } = await admin
+        .from("articles")
+        .select("status, published_at")
+        .eq("id", articleId)
+        .maybeSingle<{ status: "draft" | "published"; published_at: string | null }>();
+      publishedAt =
+        previous?.status === "published" && previous.published_at ? previous.published_at : now;
+    } else {
+      publishedAt = now;
+    }
+  }
+
   const payload = {
     title: parsed.data.title,
     slug: parsed.data.slug,
     excerpt: parsed.data.excerpt,
     content: parsed.data.content,
     status: parsed.data.status,
-    published_at: parsed.data.status === "published" ? now : null,
+    published_at: publishedAt,
   };
 
   let savedId = articleId;
