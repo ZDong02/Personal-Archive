@@ -90,6 +90,7 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 
 - [设计 token](design/tokens.md)
 - [信息架构](docs/ia.md)
+- [账号与注意事项](docs/accounts.md)
 - [决策记录](docs/decisions.md)
 - [QA 记录](docs/qa.md)
 - [备份与恢复](docs/backup.md)
