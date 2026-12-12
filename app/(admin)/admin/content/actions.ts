@@ -91,6 +91,8 @@ export async function saveArticleAction(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/content");
   revalidatePath("/journal");
+  // 详情页 Phase 4 切到 Supabase 数据层后需要按 slug 模式失效；当前对 fixtures 静态页无副作用。
+  revalidatePath("/journal/[slug]", "page");
   redirect("/admin/content?saved=1");
 }
 
