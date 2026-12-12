@@ -7,6 +7,7 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isSafeNextPath } from "@/lib/auth/safe-next";
+import { signupThrottled } from "@/lib/auth/rate-limit";
 
 export interface AuthState {
   error?: string;
@@ -52,13 +53,14 @@ function fieldErrorsFrom(error: z.ZodError): AuthState["fieldErrors"] {
   return result;
 }
 
-async function siteOrigin(): Promise<string> {
-  const requestHeaders = await headers();
-  const origin = requestHeaders.get("origin");
-  if (origin) return origin;
-  const host = requestHeaders.get("host");
-  const proto = requestHeaders.get("x-forwarded-proto") ?? "http";
-  return host ? `${proto}://${host}` : "http://localhost:3000";
+/**
+ * 密码重置回调地址：只信服务端固定的 SITE_URL，绝不使用请求头（防 Host 投毒）。
+ * 未配置/非法时返回 undefined，Supabase 回落控制台配置的 Site URL。
+ */
+function siteRedirect(path: string): string | undefined {
+  const base = process.env.SITE_URL?.replace(/\/+$/, "");
+  if (!base || !/^https?:\/\//i.test(base)) return undefined;
+  return `${base}${path}`;
 }
 
 export async function signInAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -90,6 +92,13 @@ export async function signInAction(_prev: AuthState, formData: FormData): Promis
 export async function signUpAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   if (!getSupabaseConfig()) return { error: CONFIG_ERROR };
 
+  // 开放注册的限流（D-019）：IP 级内存窗口；Supabase 托管端点自带限流不覆盖这条 Admin API 路径。
+  const requestHeaders = await headers();
+  const ip = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (signupThrottled(ip, 3)) {
+    return { error: "注册请求过于频繁，请一小时后再试。" };
+  }
+
   const parsed = registerSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -102,6 +111,16 @@ export async function signUpAction(_prev: AuthState, formData: FormData): Promis
   try {
     admin = createAdminSupabase();
   } catch {
+    return { error: "注册暂时无法完成，请稍后再试。" };
+  }
+
+  // 全局配额：近 10 分钟新增 profile 达到上限时暂停注册，脚本灌入会先填满这里。
+  const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const { count: recentSignups } = await admin
+    .from("profiles")
+    .select("*", { count: "exact", head: true })
+    .gt("created_at", tenMinutesAgo);
+  if ((recentSignups ?? 0) >= 20) {
     return { error: "注册暂时无法完成，请稍后再试。" };
   }
 
@@ -138,9 +157,8 @@ export async function forgotPasswordAction(
   }
 
   const supabase = await createServerSupabase();
-  const origin = await siteOrigin();
   await supabase.auth.resetPasswordForEmail(parsed.data, {
-    redirectTo: `${origin}/auth/callback?next=/reset-password`,
+    redirectTo: siteRedirect("/auth/callback?next=/reset-password"),
   });
 
   // 不暴露邮箱是否存在。
