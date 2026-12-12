@@ -40,12 +40,34 @@ async function audit(
   });
 }
 
+interface ProfileSnapshot {
+  status: string;
+  rejection_reason: string | null;
+  approved_at: string | null;
+  approved_by: string | null;
+}
+
+async function loadProfile(
+  admin: ReturnType<typeof createAdminSupabase>,
+  userId: string,
+): Promise<ProfileSnapshot | undefined> {
+  const { data } = await admin
+    .from("profiles")
+    .select("status, rejection_reason, approved_at, approved_by")
+    .eq("id", userId)
+    .maybeSingle<ProfileSnapshot>();
+  return data ?? undefined;
+}
+
 export async function approveUserAction(formData: FormData): Promise<void> {
   const claims = await requireOwner();
   const userId = text(formData, "id");
   if (!userId) fail(userId, "缺少用户 id");
 
   const admin = createAdminSupabase();
+  const previous = await loadProfile(admin, userId);
+  if (!previous) fail(userId, "用户不存在");
+
   const now = new Date().toISOString();
   const { error } = await admin
     .from("profiles")
@@ -58,7 +80,21 @@ export async function approveUserAction(formData: FormData): Promise<void> {
     .eq("id", userId);
   if (error) fail(userId, error.message);
 
-  await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+  // profile 状态与 auth 封禁必须一致：auth 更新失败时回滚 profile，避免「显示 ACTIVE 却登录不了」。
+  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+  if (banError) {
+    await admin
+      .from("profiles")
+      .update({
+        status: previous.status,
+        approved_at: previous.approved_at,
+        approved_by: previous.approved_by,
+        rejection_reason: previous.rejection_reason,
+      })
+      .eq("id", userId);
+    fail(userId, `解除封禁失败：${banError.message}`);
+  }
+
   await audit(claims.sub, "user.approved", userId, {});
   revalidatePath("/admin/users");
   revalidatePath(`/admin/users/${userId}`);
@@ -77,13 +113,24 @@ export async function rejectUserAction(formData: FormData): Promise<void> {
   if (reason.length < 1 || reason.length > 40) fail(userId, "拒绝原因需为 1–40 字");
 
   const admin = createAdminSupabase();
+  const previous = await loadProfile(admin, userId);
+  if (!previous) fail(userId, "用户不存在");
+
   const { error } = await admin
     .from("profiles")
     .update({ status: "REJECTED", rejection_reason: reason })
     .eq("id", userId);
   if (error) fail(userId, error.message);
 
-  await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+  if (banError) {
+    await admin
+      .from("profiles")
+      .update({ status: previous.status, rejection_reason: previous.rejection_reason })
+      .eq("id", userId);
+    fail(userId, `写入封禁失败：${banError.message}`);
+  }
+
   await audit(claims.sub, "user.rejected", userId, { reason });
   revalidatePath("/admin/users");
   revalidatePath(`/admin/users/${userId}`);
@@ -104,13 +151,24 @@ export async function suspendUserAction(formData: FormData): Promise<void> {
   if (reason.length < 1 || reason.length > 40) fail(userId, "暂停原因需为 1–40 字");
 
   const admin = createAdminSupabase();
+  const previous = await loadProfile(admin, userId);
+  if (!previous) fail(userId, "用户不存在");
+
   const { error } = await admin
     .from("profiles")
     .update({ status: "SUSPENDED" })
     .eq("id", userId);
   if (error) fail(userId, error.message);
 
-  await admin.auth.admin.updateUserById(userId, { ban_duration: duration });
+  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: duration });
+  if (banError) {
+    await admin
+      .from("profiles")
+      .update({ status: previous.status })
+      .eq("id", userId);
+    fail(userId, `写入封禁失败：${banError.message}`);
+  }
+
   await audit(claims.sub, "user.suspended", userId, { reason, duration });
   revalidatePath("/admin/users");
   revalidatePath(`/admin/users/${userId}`);
@@ -123,13 +181,24 @@ export async function restoreUserAction(formData: FormData): Promise<void> {
   if (!userId) fail(userId, "缺少用户 id");
 
   const admin = createAdminSupabase();
+  const previous = await loadProfile(admin, userId);
+  if (!previous) fail(userId, "用户不存在");
+
   const { error } = await admin
     .from("profiles")
     .update({ status: "ACTIVE", rejection_reason: null })
     .eq("id", userId);
   if (error) fail(userId, error.message);
 
-  await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+  if (banError) {
+    await admin
+      .from("profiles")
+      .update({ status: previous.status, rejection_reason: previous.rejection_reason })
+      .eq("id", userId);
+    fail(userId, `解除封禁失败：${banError.message}`);
+  }
+
   await audit(claims.sub, "user.restored", userId, {});
   revalidatePath("/admin/users");
   revalidatePath(`/admin/users/${userId}`);
