@@ -104,3 +104,9 @@ D-004 记录的 6 文件冲突已解决，16.1 的两条硬约束现在同时满
 
 补充（同日）：通过 Supabase CLI 登录并 `link` 后，使用**最小配置**（只声明 `auth.email.enable_confirmations=false`）执行 `config push`，项目级邮箱确认已关闭；`/auth/v1/settings` 返回 `mailer_autoconfirm: true`，公共 signUp 直接返回 session 且不发邮件。
 注意：不要用完整的 `supabase/config.jsonc` 直接 `config push`——它声明了本地默认的 site_url、OTP 长度、MFA、pooler 等值，会覆盖远端无关设置；定向变更应使用最小配置或 Dashboard。
+
+## D-018 生产环境未配置 Supabase 时整站 503（2026-12-12）
+
+- proxy 原先对「未配置」一律放行，是 Phase 1–2 的开发降级；部署漏配环境变量时会静默变成全公开站点且无任何报错，与「上线前必须完成环境变量配置」的约定不符。
+- 改为：`NODE_ENV === "production"` 且 `getSupabaseConfig()` 为空时，proxy 对所有受匹配路径返回 503；开发环境维持 fixtures 放行。`robots.txt` / `icon.svg` / `media/` 不经过 proxy，行为不变。
+- `next start` 会加载 `.env.local`，本地生产端口不受影响；上线清单第 1 条（配置 Vercel 环境变量）从此有硬性护栏，漏配时以 503 暴露而不是静默降级。
