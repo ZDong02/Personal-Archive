@@ -85,11 +85,13 @@ async function firstScreenHanzi(): Promise<Set<string>> {
       files.push(path.join("components", "sections", file));
     }
   }
-  for (const dir of ["components/primitives", "lib/content"]) {
-    for (const file of await readdir(path.join(ROOT, dir))) {
-      if (file.endsWith(".ts") || file.endsWith(".tsx")) files.push(path.join(dir, file));
-    }
+  for (const file of await readdir(path.join(ROOT, "components", "primitives"))) {
+    if (file.endsWith(".ts") || file.endsWith(".tsx")) files.push(path.join("components", "primitives", file));
   }
+  // lib/content 只取类型与常量：数据层与 markdown 解析不含固定 UI 文案（D-019），
+  // 新增文件不改变首屏字表，避免无谓的字体重生成。
+  files.push(path.join("lib", "content", "types.ts"));
+  files.push(path.join("lib", "content", "constants.ts"));
 
   const set = new Set<string>();
   for (const file of files) {
