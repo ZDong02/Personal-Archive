@@ -26,6 +26,12 @@ async function main() {
   const metadata = await sharp(source).metadata();
   if (!metadata.width || !metadata.height) throw new Error("无法读取图片尺寸");
 
+  // 与上传 action 一致：orientation 5–8 时宽高互换，否则竖图的变体判断与 manifest 尺寸会写反。
+  const orientation = metadata.orientation ?? 1;
+  const swapped = orientation >= 5 && orientation <= 8;
+  const width = swapped ? metadata.height : metadata.width;
+  const height = swapped ? metadata.width : metadata.height;
+
   // sharp 默认剥离全部元数据；不调用 withMetadata。.rotate() 先应用 EXIF 方向。
   const rotated = sharp(source).rotate();
   const encoded =
@@ -50,7 +56,7 @@ async function main() {
 
   const variants: Record<string, Record<string, { path: string; bytes: number }>> = {};
   for (const size of SIZES) {
-    if (size > metadata.width) continue;
+    if (size > width) continue;
     variants[String(size)] = {};
     for (const format of FORMATS) {
       const buffer =
@@ -67,8 +73,8 @@ async function main() {
     id: mediaId,
     storage_path: `${mediaId}/${originalPath}`,
     mime_type: encoded.mime,
-    width: metadata.width,
-    height: metadata.height,
+    width,
+    height,
     original_bytes: encoded.buffer.length,
     variants,
     exif_stripped: true,

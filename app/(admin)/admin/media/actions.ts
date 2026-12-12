@@ -43,6 +43,10 @@ export async function uploadMediaAction(formData: FormData): Promise<void> {
 
   const input = Buffer.from(await file.arrayBuffer());
 
+  // 已写入存储的对象路径；中途失败时在 catch 里回收，避免留下孤儿对象。
+  const uploadedPaths: string[] = [];
+  let admin: ReturnType<typeof createAdminSupabase> | undefined;
+
   try {
     const metadata = await sharp(input).metadata();
     if (!metadata.width || !metadata.height) throw new Error("无法读取图片尺寸");
@@ -66,10 +70,11 @@ export async function uploadMediaAction(formData: FormData): Promise<void> {
 
     const original = encoded.buffer;
     const id = randomUUID();
-    const admin = createAdminSupabase();
+    admin = createAdminSupabase();
     const bucket = admin.storage.from("media");
     const storagePath = `${id}/original.${encoded.ext}`;
 
+    uploadedPaths.push(storagePath);
     const uploadOriginal = await bucket.upload(storagePath, original, {
       contentType: encoded.mime,
       upsert: false,
@@ -86,6 +91,7 @@ export async function uploadMediaAction(formData: FormData): Promise<void> {
 
       const avifPath = `${id}/${size}.avif`;
       const webpPath = `${id}/${size}.webp`;
+      uploadedPaths.push(avifPath, webpPath);
       const [uploadAvif, uploadWebp] = await Promise.all([
         bucket.upload(avifPath, avif, { contentType: "image/avif", upsert: false }),
         bucket.upload(webpPath, webp, { contentType: "image/webp", upsert: false }),
@@ -123,6 +129,13 @@ export async function uploadMediaAction(formData: FormData): Promise<void> {
 
     revalidatePath("/admin/media");
   } catch (error) {
+    if (admin && uploadedPaths.length > 0) {
+      // Storage 的 remove 对不存在的路径静默跳过；回收失败只记录，不掩盖原始错误。
+      const { error: cleanupError } = await admin.storage.from("media").remove(uploadedPaths);
+      if (cleanupError) {
+        console.error("清理未完成的上传对象失败：", cleanupError.message);
+      }
+    }
     const message = error instanceof Error ? error.message : "上传失败";
     redirect(`/admin/media?error=${encodeURIComponent(message)}`);
   }
