@@ -90,7 +90,7 @@ describe("fixture copy discipline", () => {
       home.site.aboutTeaser,
       ...home.moments.map((moment) => moment.caption),
       ...home.journal.flatMap((entry) => [entry.title, entry.excerpt]),
-      home.collection.note,
+      ...(home.collection ? [home.collection.note] : []),
       ...home.garden.map((note) => note.title),
       about.intro,
       about.attitude,
@@ -116,7 +116,7 @@ describe("fixture images", () => {
     for (const entry of home.journal) {
       if (entry.image) assertImage(entry.image, `journal ${entry.id}`);
     }
-    if (home.collection.cover) assertImage(home.collection.cover, "home collection cover");
+    if (home.collection?.cover) assertImage(home.collection.cover, "home collection cover");
     for (const interest of about.interests) {
       if (interest.image) assertImage(interest.image, `about ${interest.title}`);
     }

@@ -10,6 +10,8 @@ export interface ContentImage {
   height: number;
   /** 可选图注（主体 · 地点 · 日期）；与 alt 区分，避免重复朗读。 */
   caption?: string;
+  /** 走 /media/[id] 私有出口的图片必须绕过 next/image 优化器（无会话会被 302 打断）。 */
+  unoptimized?: boolean;
 }
 
 export interface SiteInfo {
@@ -62,7 +64,8 @@ export interface HomeContent {
   heroImage?: ContentImage;
   moments: Moment[];
   journal: JournalEntry[];
-  collection: FeaturedCollection;
+  /** DB 模式下收藏表可能为空；HOME 对应区块隐藏。 */
+  collection?: FeaturedCollection;
   garden: GardenNote[];
 }
 
@@ -178,7 +181,7 @@ export interface GardenNoteDetail {
   content: string[];
   images?: ContentImage[];
   backlinks: Array<{ id: string; title: string }>;
-  related: Array<{ type: "journal" | "collection"; id: string; title: string }>;
+  related: Array<{ type: "journal" | "collection"; id: string; title: string; category?: CollectionCategory }>;
 }
 
 export interface GardenIndex {
