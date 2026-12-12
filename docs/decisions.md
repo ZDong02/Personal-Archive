@@ -110,3 +110,16 @@ D-004 记录的 6 文件冲突已解决，16.1 的两条硬约束现在同时满
 - proxy 原先对「未配置」一律放行，是 Phase 1–2 的开发降级；部署漏配环境变量时会静默变成全公开站点且无任何报错，与「上线前必须完成环境变量配置」的约定不符。
 - 改为：`NODE_ENV === "production"` 且 `getSupabaseConfig()` 为空时，proxy 对所有受匹配路径返回 503；开发环境维持 fixtures 放行。`robots.txt` / `icon.svg` / `media/` 不经过 proxy，行为不变。
 - `next start` 会加载 `.env.local`，本地生产端口不受影响；上线清单第 1 条（配置 Vercel 环境变量）从此有硬性护栏，漏配时以 503 暴露而不是静默降级。
+
+## D-019 前台数据层与审计/限流修复（2026-12-12）
+
+- 前台数据层 `lib/content/data.ts`：JOURNAL / COLLECTION / GARDEN / GALLERY / HOME 全量 Supabase 驱动；未配置 → fixtures（Phase 1–2 行为不变）；已配置但查询失败 → 空结构（如实空态），不回退演示数据。可见性完全交给 RLS：OWNER 见全部（含草稿），ACTIVE 仅 published；loaders 不重复判角色。
+- 范围边界：ABOUT 无内容表，主体保持静态文案、仅 intro 读 site_settings；GALLERY 的 media 表无分类字段（DB 模式只保留日期筛选）；GARDEN 笔记无图片关联表（images 为空）；日志→花园关联无表（详情只显示关联收藏）。收藏/花园后台仍为只读列表，DB 模式下这两区在无数据时显示空态。
+- 站点名（`site_settings.site_name`）接入页头、页脚与全站 metadata 标题模板；hero 图读 `site_settings.hero_media_id`；HOME moments 取最新 3 条 media。
+- 内容图片走 `/media/[id]` 私有出口，全部以 `unoptimized` 渲染：Next 图片优化器无用户会话，对私有路由会被 302 打断。`mediaImage` 按 variants 就近选 ≤ 目标宽度的最大 AVIF 变体，无变体时回落 orig。
+- markdown：新增极简块解析（标题/段落/列表/引用/代码围栏/链接，链接仅允许 http(s)/相对/#/mailto），fixtures 与 DB 文本共用同一渲染路径；不引入第三方依赖。
+- 审计去重采用「删触发器、保留 action 级审计」而非评审建议的反向方案：action 级 actor 来自会话 claims 且 action 名细分；触发器在 service role 下 `auth.uid()` 为 null（「系统」记录的根源），若要让它拿到 actor 需引入 RPC 传参，过重。迁移 `20261212000700` 已应用到真实项目。
+- 密码重置回调只信 `SITE_URL` 环境变量；未配置时省略 redirectTo（Supabase 回落控制台 Site URL），绝不使用请求头。
+- 注册限流：IP 级进程内滑动窗口（3 次/小时）+ 全局 DB 配额（近 10 分钟新增 profile ≥20 拒绝）。serverless 多实例下内存窗口是尽力而为的第一道闸。
+- 测试拆分：`npm test` 只跑无外部依赖的单测（字体/文案/markdown/限流）；`tests/rls.spec.ts` 由 `npm run test:rls` 单独执行，缺 `.env.test.local` 即退出码 1（CI 必跑门槛）。
+- 首屏字表扫描收窄：`lib/content` 只取 types/constants（数据层与 markdown 解析不含固定 UI 文案）；本轮因新文件注释新增 20 个汉字，子集已重生成（单片最大 85.8 KiB ≤120KB）并同步 `lib/fonts.ts`。

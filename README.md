@@ -19,14 +19,14 @@ npm install
 npm run dev
 ```
 
-打开 <http://localhost:3000>。Phase 1–2 的栏目页数据来自 `fixtures/`；配置 Supabase 后认证、RLS、媒体与后台功能启用。
+打开 <http://localhost:3000>。未配置 Supabase 时前台以 fixtures 只读演示、后台以空态运行；配置后前台数据层、认证、RLS、媒体与后台功能启用（D-019）。
 
 ```powershell
 npm run build          # 生产构建（含类型检查）
 npm run lint           # ESLint
 npm run typecheck      # tsc --noEmit
-npm test               # 字体、文案约束与 RLS 用例（RLS 需测试项目环境变量）
-npm run test:rls       # 真实 Supabase 的 12 条 RLS（需 .env.test.local 与运行中的站点）
+npm test               # 单元测试（字体、文案、markdown、限流）
+npm run test:rls       # 真实 Supabase 的 12 条 RLS（缺 .env.test.local 即失败；CI 必跑门槛）
 npm run check          # F4 字面量 + F5 反 AI-slop 扫描
 npm run visual:check   # Playwright 六档断点、焦点、移动菜单与 reduced-motion
 npm run fonts:build    # 重新生成中文字体子集
@@ -54,7 +54,7 @@ docs/                IA、决策、QA、备份、恢复、视觉验收、素材�
 
 ## 当前状态
 
-六个阶段的代码已建立，构建与静态检查通过。真实 Supabase 项目已接入并完成核心验证：6 个迁移、OWNER 与测试账户、RLS 12/12、账号密码注册（不发送验证邮件）、登录/审核/退出、私有媒体、后台设置/内容/媒体写操作、加密备份，以及 `public` schema 与同实例整库恢复均通过。仍需完成：找回密码邮件的 SMTP 配置（仅自助重置需要）、第二个 Supabase 项目的平台级整库恢复、Vercel 部署与生产环境变量、站长照片替换。不得把测试项目的验证直接视为生产安全验收。
+六个阶段的代码已建立，构建与静态检查通过。真实 Supabase 项目已接入并完成核心验证：6 个迁移、OWNER 与测试账户、RLS 12/12、账号密码注册（不发送验证邮件）、登录/审核/退出、私有媒体、后台设置/内容/媒体写操作、加密备份，以及 `public` schema 与同实例整库恢复均通过。前台数据层已接入（D-019）：后台发布的内容、站点名与媒体对 OWNER/ACTIVE 实时可见；收藏与花园后台仍为只读列表，这两区在 DB 无数据时显示空态。仍需完成：找回密码邮件的 SMTP 配置（仅自助重置需要）、第二个 Supabase 项目的平台级整库恢复、Vercel 部署与生产环境变量、站长照片替换。不得把测试项目的验证直接视为生产安全验收。
 
 ### 已完成并可本地验证
 

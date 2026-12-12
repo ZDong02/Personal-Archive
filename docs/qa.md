@@ -1,5 +1,24 @@
 # QA 记录
 
+## 审计修复（2026-12-12 第二轮）
+
+评审清单 8 项全部处理：
+
+| 项 | 修复 | 验证 |
+|---|---|---|
+| #1 前台只读 fixtures | `lib/content/data.ts` 数据层：JOURNAL / COLLECTION / GARDEN / GALLERY / HOME 全量 DB 驱动；可见性交给 RLS（OWNER 全部、ACTIVE 仅 published）；fixtures 仅未配置时降级；查询失败返回空态不回演示数据；站点名接入页头/页脚/全站 metadata；ABOUT 主体静态、intro 读 site_settings | 生产构建冒烟（真实 Supabase）：service role 写入测试文章后，OWNER 登录 /journal 可见 published 与 draft，详情 200 且 markdown 标题/列表渲染；匿名 307→/login；GALLERY 按 media 行计数（1 PHOTOGRAPHS）；COLLECTION/GARDEN 无数据时显示空态；HOME 显示 DB 日志条目与站名；测试数据已清理 |
+| #2 重置链接 Host 投毒 | `forgotPasswordAction` 改用固定 `SITE_URL`（未配置时省略 redirectTo，回落平台 Site URL），删除 `siteOrigin()` | typecheck；`.env.example` 增 SITE_URL |
+| #3 审核 auth 更新失败被忽略 | 四个审核操作先读原 profile，`updateUserById` 失败时回滚 profiles 字段并报错 | typecheck |
+| #4 published_at 每次保存被重置 | 仅新建发布或 draft→published 取 now，已发布编辑保留原值 | typecheck |
+| #5 审计双写且一半记为「系统」 | 迁移 `20261212000700` 删除 `profiles_audit_status_change` 触发器与函数；保留 action 级 `audit()`（actor 来自 claims） | 已用 psql（Session Pooler）应用到真实项目并验证 trigger/function 计数为 0；CLI 迁移历史表为空，未用 db push（会重放全部迁移而失败） |
+| #6 上传孤儿文件 | 上一轮已完成（uploadedPaths catch 清理） | 代码核对 |
+| #7 注册无限流 | `signUpAction`：IP 级内存窗口（3 次/小时）+ 全局配额（近 10 分钟 ≥20 拒绝） | 单测 3 例；真实路径由 server action 执行 |
+| #8 RLS 用例默认跳过 | `npm test` 只跑单测（23 passed，无 skip 项）；`npm run test:rls` 缺配置即退出码 1，作为 CI 必跑门槛 | vitest 配置拆分后 `npm test` 不再包含 rls.spec.ts |
+
+新增：极简 markdown 块渲染（编辑器承诺子集：标题/段落/列表/引用/代码/链接；`tests/markdown.test.ts` 7 例）；/media 图片全部 unoptimized（Next 图片优化器无会话会被 302 打断）；首屏字表新增 20 字（来自新文件注释），字体子集已重生成并同步 `lib/fonts.ts`（fonts.test.ts 校验一致，单片最大 85.8 KiB ≤120KB）。
+
+未做（记录）：注册限流在 serverless 多实例下是尽力而为；GALLERY 分类、GARDEN 笔记图片、日志→花园关联在 schema 中无字段，DB 模式缺席（D-019）；收藏/花园后台编辑器仍为只读列表。
+
 ## 审计修复（2026-12-12）
 
 全项目复查（lint / typecheck / vitest / F4F5 复跑通过）后修复：
