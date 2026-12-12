@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   COLLECTION_CATEGORY_TITLES,
@@ -6,7 +5,7 @@ import {
   parseCollectionSort,
   type CollectionSort,
 } from "@/components/sections/collection-list";
-import { demoCollection } from "@/fixtures";
+import { loadCollectionIndex } from "@/lib/content/data";
 import { categoryFromSlug } from "@/lib/content/constants";
 import type { CollectionItem } from "@/lib/content/types";
 
@@ -43,7 +42,7 @@ function sortItems(items: CollectionItem[], sort: CollectionSort): CollectionIte
 
 export async function generateMetadata({
   params,
-}: CollectionCategoryPageProps): Promise<Metadata> {
+}: CollectionCategoryPageProps) {
   const { category } = await params;
   const key = categoryFromSlug(category);
 
@@ -55,8 +54,8 @@ export async function generateMetadata({
 }
 
 /**
- * COLLECTION 分类页（6.5）：校验 slug，按 q 搜索、按收藏日期/发布年份/标题排序，
- * 再组装 CollectionList。未知分类返回 404。
+ * COLLECTION 分类页（6.5）：collections 表驱动（fixtures 仅未配置时降级）。
+ * 校验 slug，按 q 搜索、按收藏日期/发布年份/标题排序。未知分类返回 404。
  */
 export default async function CollectionCategoryPage({
   params,
@@ -71,7 +70,8 @@ export default async function CollectionCategoryPage({
   const query = firstParam(raw.q).trim();
   const sort = parseCollectionSort(firstParam(raw.sort));
 
-  const categoryItems = demoCollection.items.filter((item) => item.category === key);
+  const index = await loadCollectionIndex();
+  const categoryItems = index.items.filter((item) => item.category === key);
   const filtered = query
     ? categoryItems.filter((item) => matchesQuery(item, query))
     : categoryItems;

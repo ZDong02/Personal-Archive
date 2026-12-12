@@ -25,6 +25,7 @@ export function JournalRow({ entry }: { entry: JournalEntry }) {
                 height={entry.image.height}
                 sizes="(min-width: 1024px) 160px, 96px"
                 loading="lazy"
+                unoptimized={entry.image.unoptimized}
                 className="absolute inset-0 h-full w-full object-contain"
               />
             ) : null}

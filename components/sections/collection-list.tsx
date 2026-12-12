@@ -173,6 +173,7 @@ function CollectionRow({ item }: { item: CollectionItem }) {
               height={item.cover.height}
               sizes="(min-width: 1024px) 120px, 96px"
               loading="lazy"
+              unoptimized={item.cover.unoptimized}
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (

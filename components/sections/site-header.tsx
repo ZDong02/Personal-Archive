@@ -21,8 +21,8 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-/** 粘性页头：64px（<lg 56px），滚动 > 40px 后出现 1px rule 下边框（05 章）。 */
-export function SiteHeader() {
+/** 粘性页头：64px（<lg 56px），滚动 > 40px 后出现 1px rule 下边框（05 章）；站名由数据层传入。 */
+export function SiteHeader({ siteName }: { siteName: string }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -89,7 +89,7 @@ export function SiteHeader() {
     >
       <div className="page-container flex h-14 items-center justify-between lg:h-16">
         <Link href="/" className="font-display text-body font-medium text-ink">
-          Personal Archive
+          {siteName}
         </Link>
 
         <nav aria-label="主导航" className="hidden lg:block">

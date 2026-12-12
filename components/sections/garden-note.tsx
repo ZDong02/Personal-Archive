@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MarkdownBlocks } from "@/components/content/markdown-block";
 import { Breadcrumbs } from "@/components/primitives/breadcrumbs";
 import { Display } from "@/components/primitives/display";
 import { Figure } from "@/components/primitives/figure";
@@ -59,9 +60,7 @@ export function GardenNote({ note, topicSlug, relatedLinks }: GardenNoteProps) {
         <div className="grid-editorial items-start">
           <div className="col-span-4 md:col-span-8 lg:col-span-6 lg:col-start-4">
             <Prose>
-              {note.content.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+              <MarkdownBlocks blocks={note.content} />
             </Prose>
 
             {images.length > 0 ? (

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MarkdownBlocks } from "@/components/content/markdown-block";
 import { Breadcrumbs } from "@/components/primitives/breadcrumbs";
 import { Display } from "@/components/primitives/display";
 import { Figure } from "@/components/primitives/figure";
@@ -56,6 +57,7 @@ function ArchiveRow({ href, kind, title, meta, image }: ArchiveRowProps) {
                 height={image.height}
                 sizes="(min-width: 1024px) 96px, (min-width: 768px) 80px, 64px"
                 loading="lazy"
+                unoptimized={image.unoptimized}
                 className="h-auto w-16 md:w-20 lg:w-24"
               />
             ) : (
@@ -120,11 +122,7 @@ export function JournalArticle({
       <div className="page-container mt-24">
         <Grid>
           <Prose className="col-span-4 md:col-span-6 md:col-start-2 lg:col-span-6 lg:col-start-4">
-            {post.content.map((paragraph, index) => (
-              <p key={index} className="text-body-lg">
-                {paragraph}
-              </p>
-            ))}
+            <MarkdownBlocks blocks={post.content} paragraphClassName="text-body-lg" />
           </Prose>
 
           {post.figures.map((figure) => (

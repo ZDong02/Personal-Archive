@@ -24,6 +24,7 @@ export function HomeHero({ site, image }: { site: SiteInfo; image?: ContentImage
           preload
           fetchPriority="high"
           loading="eager"
+          unoptimized={image.unoptimized}
           className="object-cover"
         />
       ) : null}

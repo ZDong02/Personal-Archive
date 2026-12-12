@@ -48,6 +48,7 @@ export function CollectionDetail({ item }: { item: CollectionItem }) {
                 preload
                 fetchPriority="high"
                 loading="eager"
+                unoptimized={item.cover.unoptimized}
                 className="h-auto w-full"
               />
             ) : (

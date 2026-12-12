@@ -33,6 +33,7 @@ export function GalleryHero({ photo, count, dateRange, filters }: GalleryHeroPro
                   preload
                   fetchPriority="high"
                   loading="eager"
+                  unoptimized={photo.image.unoptimized}
                   className="object-cover"
                 />
               ) : (

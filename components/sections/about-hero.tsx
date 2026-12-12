@@ -37,6 +37,7 @@ export function AboutHero({ intro, attitude, portrait, portraitCaption }: AboutH
                 preload
                 fetchPriority="high"
                 loading="eager"
+                unoptimized={portrait.unoptimized}
                 className="object-cover"
               />
             </div>

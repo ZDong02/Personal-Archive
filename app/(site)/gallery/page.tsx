@@ -1,13 +1,8 @@
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/primitives/empty-state";
 import { GalleryFilters } from "@/components/sections/gallery-filters";
 import { GalleryFlow } from "@/components/sections/gallery-flow";
 import { GalleryHero } from "@/components/sections/gallery-hero";
-import { demoGallery } from "@/fixtures";
-
-export const metadata: Metadata = {
-  title: "Gallery",
-};
+import { loadGalleryIndex } from "@/lib/content/data";
 
 type GallerySearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -16,21 +11,23 @@ function firstValue(value: string | string[] | undefined) {
 }
 
 /**
- * GALLERY（6.4 / L7，EX-1）。
+ * GALLERY（6.4 / L7，EX-1）：media 行驱动（fixtures 仅未配置时降级）。
  * 首屏 72dvh + bleed 首图；瀑布最多 3 列，列宽 1 : 1.25 : 0.75；灯箱见 16.5。
+ * media 表无分类字段（D-019）：DB 模式下只有日期筛选。
  */
 export default async function GalleryPage({ searchParams }: { searchParams: GallerySearchParams }) {
   const query = await searchParams;
+  const gallery = await loadGalleryIndex();
   const category = firstValue(query.category);
   const month = firstValue(query.month);
 
-  const photos = demoGallery.photos.filter((photo) => {
+  const photos = gallery.photos.filter((photo) => {
     if (category && photo.category !== category) return false;
     if (month && !photo.date.startsWith(month)) return false;
     return true;
   });
 
-  const months = [...new Set(demoGallery.photos.map((photo) => photo.date.slice(0, 7)))].sort();
+  const months = [...new Set(gallery.photos.map((photo) => photo.date.slice(0, 7)))].sort();
   const shownMonths = [...new Set(photos.map((photo) => photo.date.slice(0, 7)))].sort();
   const dateRange =
     shownMonths.length > 0 ? `${shownMonths[0]}–${shownMonths[shownMonths.length - 1]}` : "—";
@@ -43,7 +40,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Gall
         dateRange={dateRange}
         filters={
           <GalleryFilters
-            categories={demoGallery.categories}
+            categories={gallery.categories}
             months={months}
             category={category}
             month={month}

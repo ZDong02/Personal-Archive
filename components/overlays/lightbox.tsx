@@ -126,6 +126,7 @@ export function Lightbox({ photos, index, onClose, onChange }: LightboxProps) {
               width={photo.image.width}
               height={photo.image.height}
               sizes="100vw"
+              unoptimized={photo.image.unoptimized}
               className="lightbox-image max-h-full w-auto max-w-full object-contain"
             />
           ) : (

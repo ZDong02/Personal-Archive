@@ -21,6 +21,8 @@ export interface FigureImage {
   alt: string;
   width: number;
   height: number;
+  /** /media/[id] 私有出口图片需绕过优化器。 */
+  unoptimized?: boolean;
 }
 
 interface FigureProps {
@@ -77,6 +79,7 @@ export function Figure({
             loading={lcp ? "eager" : "lazy"}
             fetchPriority={lcp ? "high" : undefined}
             preload={lcp || undefined}
+            unoptimized={image.unoptimized}
             className={cn(
               "absolute inset-0 h-full w-full",
               fit === "cover" ? "object-cover" : "object-contain",

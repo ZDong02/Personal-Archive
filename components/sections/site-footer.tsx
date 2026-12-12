@@ -12,14 +12,14 @@ const FOOTER_NAV = [
   { label: "GARDEN", href: "/garden" },
 ] as const;
 
-/** 页脚：4 栏（≥lg）/ 2 栏（md）/ 单列（<md），见 14.2。 */
-export function SiteFooter() {
+/** 页脚：4 栏（≥lg）/ 2 栏（md）/ 单列（<md），见 14.2；站名与版权由数据层传入。 */
+export function SiteFooter({ siteName }: { siteName: string }) {
   return (
     <footer className="mt-24 border-t border-rule">
       <div className="page-container py-16">
         <Grid>
           <div className="col-span-4 md:col-span-8 lg:col-span-4">
-            <p className="font-display text-body font-medium text-ink">Personal Archive</p>
+            <p className="font-display text-body font-medium text-ink">{siteName}</p>
             <p className="measure mt-4 text-small text-ink-muted">
               一本持续更新的私人刊物。记录生活、影像、阅读与还没想清楚的事。
             </p>
@@ -62,7 +62,7 @@ export function SiteFooter() {
         </Grid>
 
         <div className="mt-16 flex flex-wrap items-baseline justify-between gap-4 border-t border-rule pt-6">
-          <p className="text-small text-ink-muted">© 2026 Personal Archive</p>
+          <p className="text-small text-ink-muted">© 2026 {siteName}</p>
           <p className="text-small text-ink-muted tnum">自 2026</p>
         </div>
       </div>

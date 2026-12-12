@@ -44,6 +44,7 @@ function GalleryItem({ photo, index, sizes, onOpen }: GalleryItemProps) {
             height={photo.image.height}
             sizes={sizes}
             loading="lazy"
+            unoptimized={photo.image.unoptimized}
             className="h-auto w-full"
           />
         ) : (
